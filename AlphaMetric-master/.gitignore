@@ -1,0 +1,7 @@
+.vercel
+.env*.local
+node_modules
+.next
+tsconfig.tsbuildinfo
+*.profiles-cache.json
+.profiles-cache.json

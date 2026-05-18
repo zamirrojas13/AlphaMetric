@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(curl -s \"http://localhost:3000/api/financials?symbol=AAPL&type=income-statement&period=quarter&limit=80\" -o \"C:/Users/steph/fin_q.json\")",
+      "Bash(node -e \"const a=require\\('C:/Users/steph/fin_q.json'\\); console.log\\('quarters:',a.length,'oldest:',a[a.length-1]?.date,'newest:',a[0]?.date\\)\")",
+      "Bash(npx tsc *)",
+      "Bash(curl -s \"http://localhost:3000/api/financials?symbol=AAPL&type=income-statement&period=annual&limit=5\" -o \"C:/Users/steph/fin_eps.json\")",
+      "Bash(node -e \"const a=require\\('C:/Users/steph/fin_eps.json'\\); a.slice\\(0,3\\).forEach\\(r => console.log\\(r.date, 'eps:', r.eps, 'epsdiluted:', r.epsdiluted, 'weightedAverageShsOut:', r.weightedAverageShsOut, 'weightedAverageShsOutDil:', r.weightedAverageShsOutDil\\)\\)\")",
+      "Bash(node *)",
+      "Bash(curl -s \"http://localhost:3000/api/financials?symbol=AAPL&type=income-statement&period=quarter&limit=4\" -o \"C:/Users/steph/fin_q2.json\")",
+      "Bash(curl -s \"http://localhost:3000/api/financials?symbol=AAPL&type=balance-sheet-statement&period=annual&limit=2\" -o \"C:/Users/steph/fin_bs.json\")",
+      "Bash(curl -s \"http://localhost:3000/api/financials?symbol=AAPL&type=cash-flow-statement&period=annual&limit=2\" -o \"C:/Users/steph/fin_cf.json\")",
+      "Bash(Select-String -Path \"src\\\\app\\\\globals.css\" -Pattern \"border\")",
+      "Bash(Select-Object -First 20)",
+      "Bash(findstr -i \"recharts\\\\|chart\")",
+      "Bash(git add *)"
+    ]
+  }
+}
