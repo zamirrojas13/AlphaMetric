@@ -104,6 +104,11 @@ body {
   --duration:    0.28s;
 }
 
+/* ── Dashboard widget hover ring (outer wrapper has overflow:hidden so ring goes on parent) */
+.widget-hover-shell:hover {
+  box-shadow: 0 0 0 2px rgba(212,175,55,0.32);
+}
+
 /* ── Glass card base ───────────────────────────────────────────── */
 .card {
   background-color: var(--surface);

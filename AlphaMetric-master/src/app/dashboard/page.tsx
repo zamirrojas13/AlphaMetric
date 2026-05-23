@@ -2535,7 +2535,8 @@ export default function DashboardPage() {
                 )}
 
                 {/* Content — clipped to cell so no overflow gaps between rows */}
-                <div style={{height:'100%', overflow:'hidden', borderRadius:12}}>
+                <div style={{height:'100%', overflow:'hidden', borderRadius:12}}
+                  className="widget-hover-shell">
                   {renderWidget(cfg)}
                 </div>
 
