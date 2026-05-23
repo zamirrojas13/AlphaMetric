@@ -5,3 +5,5 @@ node_modules
 tsconfig.tsbuildinfo
 *.profiles-cache.json
 .profiles-cache.json
+*-cache.json
+*.cache.json

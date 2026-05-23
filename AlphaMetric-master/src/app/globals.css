@@ -133,7 +133,7 @@ body {
   transform: translateY(-2px);
   border-color: var(--glass-border-h);
   box-shadow: 0 10px 36px rgba(0,0,0,0.55), var(--glass-inset),
-              0 0 0 1px rgba(212,175,55,0.08);
+              0 0 0 2px rgba(212,175,55,0.32);
 }
 [data-theme="light"] .card,
 [data-theme="light"] .card-sm {
@@ -143,7 +143,8 @@ body {
 }
 [data-theme="light"] .card:hover,
 [data-theme="light"] .card-sm:hover {
-  box-shadow: 0 6px 24px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.9);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.9),
+              0 0 0 2px rgba(201,168,76,0.32);
 }
 
 /* Gold top-border accent */
