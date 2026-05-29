@@ -67,16 +67,26 @@ const SCREEN_TYPES = ['Growth + Value','Deep Value','Pure Accelerators']
 
 // ── Mock: All Market ──────────────────────────────────────────────────────────
 const MOCK_ALL: RadarStock[] = [
-  { rank:1, symbol:'NVDA', name:'NVIDIA Corporation',    sector:'Semiconductors',     cap:'Large', sectorGroup:'Technology',   compositeScore:97, acceleration:99, value:62, quality:95, why:['Data center revenue +427% YoY — fastest acceleration in the index','Blackwell architecture backlog estimated at $40B+','Gross margins expanded 12 pp to 78.4% in latest quarter'] },
-  { rank:2, symbol:'META', name:'Meta Platforms',        sector:'Social Media',        cap:'Large', sectorGroup:'Consumer',     compositeScore:91, acceleration:88, value:78, quality:93, why:['Ad revenue re-accelerating at +27% — fastest in 3 years','Operating margin recovered to 41%, near all-time high','Llama AI ecosystem driving long-term competitive moat'] },
-  { rank:3, symbol:'GOOGL', name:'Alphabet Inc.',        sector:'Internet Services',   cap:'Large', sectorGroup:'Technology',   compositeScore:88, acceleration:79, value:82, quality:91, why:['Cloud (GCP) growing 35% YoY with improving operating margins','Search revenue held firm despite AI disruption fears','Trading at a discount to peers on free-cash-flow basis'] },
-  { rank:4, symbol:'MSFT', name:'Microsoft Corporation', sector:'Cloud & Enterprise',  cap:'Large', sectorGroup:'Technology',   compositeScore:86, acceleration:77, value:70, quality:97, why:['Azure growth re-accelerated to 31% as AI capacity came online','Copilot seat monetization beginning to show in ARR growth','Best-in-class balance sheet with $80B+ net cash'] },
-  { rank:5, symbol:'CRWD', name:'CrowdStrike Holdings',  sector:'Cybersecurity',       cap:'Mid',   sectorGroup:'Technology',   compositeScore:84, acceleration:86, value:55, quality:88, why:['ARR surpassed $4B, growing 33% YoY','Platform consolidation plays directly to Falcon advantage','Rule of 40 score at 72 — among the best in software'] },
-  { rank:6, symbol:'FICO', name:'Fair Isaac Corporation',sector:'Analytics & Scoring', cap:'Large', sectorGroup:'Financials',   compositeScore:82, acceleration:74, value:58, quality:94, why:['Scores segment pricing power lifted ASP 20%+ for second straight year','Near-monopoly on mortgage origination scoring in the US','Free cash flow margin above 40% with consistent buybacks'] },
-  { rank:7, symbol:'AXON', name:'Axon Enterprise',       sector:'Public Safety Tech',  cap:'Mid',   sectorGroup:'Industrials',  compositeScore:79, acceleration:82, value:49, quality:85, why:['Software & Services revenue +54% YoY as recurring mix expands','Draft One AI feature driving upsell with minimal churn','International expansion creates a long multi-year runway'] },
-  { rank:8, symbol:'TTD',  name:'The Trade Desk',        sector:'Ad Technology',       cap:'Mid',   sectorGroup:'Technology',   compositeScore:76, acceleration:80, value:52, quality:82, why:['CTV ad spend shift accelerating with Kokai AI platform adoption','Retained 95%+ of top 200 clients for 9 consecutive quarters','UID2 gaining identity graph share as third-party cookies fade'] },
-  { rank:9, symbol:'CELH', name:'Celsius Holdings',      sector:'Consumer Beverages',  cap:'Mid',   sectorGroup:'Consumer',     compositeScore:72, acceleration:85, value:61, quality:68, why:['International distribution entering high-growth expansion phase','Valuation reset creates entry after 50% drawdown from peak'] },
-  { rank:10,symbol:'DUOL', name:'Duolingo Inc.',         sector:'EdTech',              cap:'Mid',   sectorGroup:'Consumer',     compositeScore:69, acceleration:78, value:44, quality:74, why:['Daily active users +54% YoY as Max subscription tier scales','Path to profitability accelerated — operating leverage materializing'] },
+  { rank:1,  symbol:'NVDA', name:'NVIDIA Corporation',    sector:'Semiconductors',     cap:'Large', sectorGroup:'Technology',   compositeScore:97, acceleration:99, value:62, quality:95, why:['Data center revenue +427% YoY — fastest acceleration in the index','Blackwell architecture backlog estimated at $40B+','Gross margins expanded 12 pp to 78.4% in latest quarter'] },
+  { rank:2,  symbol:'LLY',  name:'Eli Lilly & Co.',       sector:'Pharmaceuticals',    cap:'Large', sectorGroup:'Healthcare',   compositeScore:92, acceleration:95, value:55, quality:94, why:['Mounjaro + Zepbound on track for $25B peak revenue estimate','Tirzepatide data expanding into NASH and sleep apnea','Manufacturing capacity investments ahead of schedule'] },
+  { rank:3,  symbol:'META', name:'Meta Platforms',        sector:'Social Media',        cap:'Large', sectorGroup:'Consumer',     compositeScore:91, acceleration:88, value:78, quality:93, why:['Ad revenue re-accelerating at +27% — fastest in 3 years','Operating margin recovered to 41%, near all-time high','Llama AI ecosystem driving long-term competitive moat'] },
+  { rank:4,  symbol:'GOOGL', name:'Alphabet Inc.',        sector:'Internet Services',   cap:'Large', sectorGroup:'Technology',   compositeScore:88, acceleration:79, value:82, quality:91, why:['Cloud (GCP) growing 35% YoY with improving operating margins','Search revenue held firm despite AI disruption fears','Trading at a discount to peers on free-cash-flow basis'] },
+  { rank:5,  symbol:'AMZN', name:'Amazon.com Inc.',       sector:'E-Commerce / Cloud',  cap:'Large', sectorGroup:'Technology',   compositeScore:87, acceleration:85, value:68, quality:90, why:['AWS re-accelerated to +17% with AI infrastructure demand','Retail margins expanding as logistics efficiency improves','Advertising segment growing 27% — highest-margin revenue stream'] },
+  { rank:6,  symbol:'MSFT', name:'Microsoft Corporation', sector:'Cloud & Enterprise',  cap:'Large', sectorGroup:'Technology',   compositeScore:86, acceleration:77, value:70, quality:97, why:['Azure growth re-accelerated to 31% as AI capacity came online','Copilot seat monetization beginning to show in ARR growth','Best-in-class balance sheet with $80B+ net cash'] },
+  { rank:7,  symbol:'CRWD', name:'CrowdStrike Holdings',  sector:'Cybersecurity',       cap:'Mid',   sectorGroup:'Technology',   compositeScore:84, acceleration:86, value:55, quality:88, why:['ARR surpassed $4B, growing 33% YoY','Platform consolidation plays directly to Falcon advantage','Rule of 40 score at 72 — among the best in software'] },
+  { rank:8,  symbol:'ZS',   name:'Zscaler Inc.',          sector:'Network Security',    cap:'Mid',   sectorGroup:'Technology',   compositeScore:79, acceleration:80, value:54, quality:82, why:['Zero Trust mandates driving federal deal acceleration','Data Protection platform doubling attach in existing accounts','Rule of 40 above 60 with improving FCF margins'] },
+  { rank:9,  symbol:'FICO', name:'Fair Isaac Corporation',sector:'Analytics & Scoring', cap:'Large', sectorGroup:'Financials',   compositeScore:82, acceleration:74, value:58, quality:94, why:['Scores segment pricing power lifted ASP 20%+ for second straight year','Near-monopoly on mortgage origination scoring in the US','Free cash flow margin above 40% with consistent buybacks'] },
+  { rank:10, symbol:'DDOG', name:'Datadog Inc.',          sector:'Observability',       cap:'Mid',   sectorGroup:'Technology',   compositeScore:77, acceleration:82, value:52, quality:80, why:['Multi-product attach driving NRR above 120% again','AI Observability module: fastest initial adoption in company history','FCF margins expanding toward 25%+ level'] },
+  { rank:11, symbol:'AXON', name:'Axon Enterprise',       sector:'Public Safety Tech',  cap:'Mid',   sectorGroup:'Industrials',  compositeScore:79, acceleration:82, value:49, quality:85, why:['Software & Services revenue +54% YoY as recurring mix expands','Draft One AI feature driving upsell with minimal churn','International expansion creates a long multi-year runway'] },
+  { rank:12, symbol:'PLTR', name:'Palantir Technologies', sector:'AI / Data Analytics', cap:'Mid',   sectorGroup:'Technology',   compositeScore:75, acceleration:84, value:46, quality:74, why:['AIP driving US commercial growth to +55% YoY','Government boot camps converting to large deals within 90 days','S&P 500 inclusion drives index fund demand'] },
+  { rank:13, symbol:'TTD',  name:'The Trade Desk',        sector:'Ad Technology',       cap:'Mid',   sectorGroup:'Technology',   compositeScore:76, acceleration:80, value:52, quality:82, why:['CTV ad spend shift accelerating with Kokai AI platform adoption','Retained 95%+ of top 200 clients for 9 consecutive quarters','UID2 gaining identity graph share as third-party cookies fade'] },
+  { rank:14, symbol:'NET',  name:'Cloudflare Inc.',       sector:'Network Services',    cap:'Mid',   sectorGroup:'Technology',   compositeScore:78, acceleration:78, value:50, quality:80, why:['Workers AI platform seeing rapid developer adoption','SASE suite winning competitive evals vs. Zscaler and Palo','NRR holding above 115% as platform attach expands'] },
+  { rank:15, symbol:'CAVA', name:'CAVA Group',            sector:'Fast Casual',         cap:'Mid',   sectorGroup:'Consumer',     compositeScore:74, acceleration:91, value:38, quality:72, why:['Same-store sales growth +14% — category-leading consistency','Only 340 locations vs. 3,000 long-term target','Mediterranean cuisine whitespace with industry-best unit economics'] },
+  { rank:16, symbol:'HIMS', name:'Hims & Hers Health',   sector:'Telehealth',           cap:'Mid',   sectorGroup:'Healthcare',   compositeScore:71, acceleration:85, value:52, quality:65, why:['Revenue +52% YoY as GLP-1 compound pharmacies scale','Subscriber retention above 90% driving LTV expansion','Profitable on adjusted EBITDA basis ahead of schedule'] },
+  { rank:17, symbol:'COIN', name:'Coinbase Global',       sector:'Crypto Exchange',     cap:'Mid',   sectorGroup:'Financials',   compositeScore:73, acceleration:84, value:48, quality:70, why:['Crypto trading volumes normalizing at structurally higher level post-ETF','USDC stable coin revenue becoming meaningful recurring stream','International expansion diversifying away from US regulatory risk'] },
+  { rank:18, symbol:'CELH', name:'Celsius Holdings',      sector:'Consumer Beverages',  cap:'Mid',   sectorGroup:'Consumer',     compositeScore:72, acceleration:85, value:61, quality:68, why:['International distribution entering high-growth expansion phase','Valuation reset creates entry after 50% drawdown from peak'] },
+  { rank:19, symbol:'NU',   name:'Nu Holdings',           sector:'Digital Banking',     cap:'Mid',   sectorGroup:'Financials',   compositeScore:71, acceleration:85, value:55, quality:68, why:['147M customers in LatAm — fastest-growing digital bank globally','Colombia and Mexico expansion now at positive unit economics','Credit portfolio quality holding despite rapid growth'] },
+  { rank:20, symbol:'DUOL', name:'Duolingo Inc.',         sector:'EdTech',              cap:'Mid',   sectorGroup:'Consumer',     compositeScore:69, acceleration:78, value:44, quality:74, why:['Daily active users +54% YoY as Max subscription tier scales','Path to profitability accelerated — operating leverage materializing'] },
 ]
 const MOCK_LARGE: RadarStock[] = [
   { rank:1, symbol:'NVDA', name:'NVIDIA Corporation',    sector:'Semiconductors',     compositeScore:97, acceleration:99, value:62, quality:95, why:['AI infra demand driving data center to 87% of total revenue','H100/H200 allocations sold out into late 2025'] },
@@ -502,7 +512,7 @@ function HistoricalCard({ stock }: { stock: HistoricalStock }) {
   )
 }
 
-// ── Radar Replay with Quarter Selector ────────────────────────────────────────
+// ── Live Price Row type ───────────────────────────────────────────────────────
 interface LivePriceRow {
   symbol: string
   priceThen: number | null
@@ -511,190 +521,267 @@ interface LivePriceRow {
   dataSource: 'yahoo' | 'error'
 }
 
-function RadarReplay({ visible }: { visible: boolean }) {
-  const [open, setOpen] = useState(true)
+// ── Historical Stock Row (RadarStock + price data for a historical quarter) ───
+function HistoricalStockRow({ stock, priceData, rank }: {
+  stock: RadarStock
+  priceData: LivePriceRow | undefined
+  rank: number
+}) {
+  const hasPrice = priceData?.priceThen != null && priceData?.priceNow != null
+  const ret = priceData?.returnPct ?? null
+  const pos = (ret ?? 0) >= 0
+  return (
+    <div className="card p-4 flex items-center gap-4">
+      <RankBadge rank={rank} />
+      <StockLogo symbol={stock.symbol} />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[14px] font-bold">{stock.symbol}</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background:'rgba(255,255,255,0.06)', color:'var(--text-faint)' }}>{stock.sector}</span>
+        </div>
+        <div className="text-[11px] mt-0.5" style={{ color:'var(--text-faint)' }}>{stock.name}</div>
+      </div>
+      <div className="flex flex-col items-center gap-0.5 px-4 border-x border-white/[0.06]">
+        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Entry → Now</span>
+        {hasPrice ? (
+          <span className="text-[12px] font-semibold" style={{ color:'var(--text)' }}>
+            ${priceData!.priceThen!.toFixed(2)} → ${priceData!.priceNow!.toFixed(2)}
+          </span>
+        ) : (
+          <span className="text-[11px] animate-pulse" style={{ color:'var(--text-faint)' }}>Loading…</span>
+        )}
+      </div>
+      <div className="flex flex-col items-center gap-1 min-w-[90px] text-right">
+        {ret != null ? (
+          <>
+            <span className="text-[15px] font-bold" style={{ color: pos ? '#34D399' : '#F87171' }}>
+              {pos ? '+' : ''}{ret.toFixed(1)}%
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+              style={{
+                background: ret > 15 ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.10)',
+                color: ret > 15 ? '#34D399' : '#F87171',
+                border: `1px solid ${ret > 15 ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.2)'}`,
+              }}>
+              {ret > 15 ? '✓ Outperformed' : '~ Below threshold'}
+            </span>
+          </>
+        ) : (
+          <span className="text-[12px] animate-pulse" style={{ color:'var(--text-faint)' }}>—</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ── Quarter Bar ───────────────────────────────────────────────────────────────
+function QuarterBar({ viewQuarter, setViewQuarter }: { viewQuarter: string; setViewQuarter: (k: string) => void }) {
   const quarters = getAvailableQuarters()
-  const [selectedKey, setSelectedKey] = useState(quarters[0]?.key ?? '')
-  const [livePrices, setLivePrices] = useState<Record<string, LivePriceRow>>({})
-  const [priceLoading, setPriceLoading] = useState(false)
+  return (
+    <div className="mb-5">
+      <div className="text-[9px] uppercase tracking-[1.5px] mb-2 ml-1" style={{ color:'var(--text-faint)' }}>
+        View Period — select a quarter to see those picks and performance
+      </div>
+      <div className="flex gap-1.5 flex-wrap">
+        <button onClick={() => setViewQuarter('current')}
+          className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all whitespace-nowrap"
+          style={{
+            background: viewQuarter === 'current' ? 'rgba(201,168,76,0.15)' : 'var(--surface)',
+            border: viewQuarter === 'current' ? '1px solid rgba(201,168,76,0.45)' : '1px solid var(--border-dim)',
+            color: viewQuarter === 'current' ? '#C9A84C' : 'var(--text-dim)',
+          }}>
+          Current
+        </button>
+        {quarters.map(q => {
+          const qd = HISTORICAL_BY_QUARTER[q.key]
+          const active = q.key === viewQuarter
+          const tracking = qd?.status === 'tracking'
+          return (
+            <button key={q.key} onClick={() => setViewQuarter(q.key)}
+              className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all whitespace-nowrap"
+              style={{
+                background: active ? 'rgba(201,168,76,0.15)' : 'var(--surface)',
+                border: active ? '1px solid rgba(201,168,76,0.45)' : '1px solid var(--border-dim)',
+                color: active ? '#C9A84C' : 'var(--text-dim)',
+              }}>
+              {q.label}{tracking && <span className="ml-1 text-[8px]" style={{ color: active ? '#C9A84C' : '#60A5FA' }}>●</span>}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
-  // Fetch real historical prices whenever the selected quarter or open state changes
-  useEffect(() => {
-    const qData = HISTORICAL_BY_QUARTER[selectedKey]
-    if (!qData || !open) return
-    const symbols = qData.stocks.map(s => s.symbol).join(',')
-    setPriceLoading(true)
-    fetch(`/api/radar-history?symbols=${symbols}&quarter=${selectedKey}`)
-      .then(r => r.json())
-      .then(data => {
-        if (Array.isArray(data?.results)) {
-          const map: Record<string, LivePriceRow> = {}
-          for (const r of data.results as LivePriceRow[]) map[r.symbol] = r
-          setLivePrices(prev => ({ ...prev, ...map }))
-        }
-      })
-      .catch(() => {/* keep mock prices on error */})
-      .finally(() => setPriceLoading(false))
-  }, [selectedKey, open])
-
-  if (!visible) return null
-
-  const qData = HISTORICAL_BY_QUARTER[selectedKey]
-  const selectedLabel = quarters.find(q => q.key === selectedKey)?.label ?? ''
-  const isTracking = qData?.status === 'tracking'
-
-  // Merge live prices into stock data — override mock prices with real ones
-  const stocksWithLive = qData?.stocks.map(s => {
-    const live = livePrices[s.symbol]
-    if (live?.priceThen != null && live?.priceNow != null && live?.returnPct != null) {
-      return {
-        ...s,
-        priceThen: parseFloat(live.priceThen.toFixed(2)),
-        priceNow:  parseFloat(live.priceNow.toFixed(2)),
-        returnPct: parseFloat(live.returnPct.toFixed(1)),
-        confirmed: live.returnPct > 15,  // beat a meaningful threshold
-      }
-    }
-    return s
-  }) ?? []
-
-  // Recompute summary stats from live prices
-  const liveReturns = stocksWithLive
-    .map(s => (livePrices[s.symbol]?.returnPct ?? null))
-    .filter((r): r is number => r !== null)
-  const avgReturn = liveReturns.length > 0
-    ? liveReturns.reduce((a, b) => a + b, 0) / liveReturns.length
-    : qData?.avgReturn ?? 0
-  const confirmedCount = stocksWithLive.filter(s => s.confirmed).length
-  const missedCount    = stocksWithLive.filter(s => !s.confirmed && !isTracking).length
+// ── Performance Comparison Table (for historical quarters) ───────────────────
+function PerformanceTable({ stocks, livePrices, quarterLabel }: {
+  stocks: RadarStock[]
+  livePrices: Record<string, LivePriceRow>
+  quarterLabel: string
+}) {
+  const [open, setOpen] = useState(true)
+  const rows = [...stocks]
+    .map(s => ({ ...s, pd: livePrices[s.symbol] }))
+    .sort((a, b) => (b.pd?.returnPct ?? -Infinity) - (a.pd?.returnPct ?? -Infinity))
 
   return (
-    <div className="mb-6">
-      {/* Toggle header — always shows which quarter is selected */}
+    <div className="mt-8 mb-4">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 rounded-xl mb-3 transition-all hover:bg-white/[0.03]"
-        style={{ background:'rgba(201,168,76,0.06)', border:'1px solid rgba(201,168,76,0.15)' }}
-      >
-        <div className="flex items-center gap-2 flex-wrap">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round"><path d="M1 8 C2 4 5 2 8 2 s7 2 7 6 -3 6 -7 6"/><path d="M1 8 l2-2 2 2"/></svg>
-          <span className="text-[13px] font-semibold" style={{ color:'#C9A84C' }}>Radar Replay</span>
-          {/* Always show the active quarter in the header */}
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold"
-            style={{ background:'rgba(201,168,76,0.12)', color:'#C9A84C', border:'1px solid rgba(201,168,76,0.25)' }}>
-            {selectedLabel}
-          </span>
-          {isTracking
-            ? <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(96,165,250,0.12)', color:'#60A5FA', border:'1px solid rgba(96,165,250,0.2)' }}>Tracking</span>
-            : liveReturns.length > 0
-              ? <span className="text-[12px]" style={{ color:'#34D399' }}>· {avgReturn >= 0 ? '+' : ''}{avgReturn.toFixed(1)}% avg (live)</span>
-              : qData && <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>· loading…</span>
-          }
+        style={{ background:'rgba(255,255,255,0.03)', border:'1px solid var(--border-dim)' }}>
+        <div className="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text-dim)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 5h14M5 5v10"/>
+          </svg>
+          <span className="text-[13px] font-semibold">Performance Comparison</span>
+          <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>— all {quarterLabel} picks ranked by return</span>
         </div>
         <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
       </button>
-
       {open && (
-        <>
-          {/* Quarter Selector */}
-          <div className="mb-4">
-            <div className="text-[9px] uppercase tracking-[1.5px] mb-2 ml-1" style={{ color:'var(--text-faint)' }}>
-              Select Quarter — each quarter shows the stocks Radar flagged during that earnings season
-            </div>
-            <div className="flex gap-1.5 flex-wrap">
-              {quarters.map(q => {
-                const qd = HISTORICAL_BY_QUARTER[q.key]
-                const active = q.key === selectedKey
-                const tracking = qd?.status === 'tracking'
+        <div className="card overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse" style={{ minWidth: 560 }}>
+            <thead>
+              <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
+                <th className="text-left px-3 py-3 font-semibold sticky left-0 z-10"
+                  style={{ color:'var(--text-faint)', background:'var(--surface)', minWidth:120 }}>Company</th>
+                <th className="px-3 py-3 font-semibold text-center" style={{ color:'var(--text-faint)', minWidth:110 }}>Entry ({quarterLabel})</th>
+                <th className="px-3 py-3 font-semibold text-center" style={{ color:'var(--text-faint)', minWidth:110 }}>Current Price</th>
+                <th className="px-3 py-3 font-semibold text-center" style={{ color:'var(--gold)', minWidth:90 }}>Return</th>
+                <th className="px-3 py-3 font-semibold text-center" style={{ color:'var(--text-faint)', minWidth:110 }}>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => {
+                const ret = row.pd?.returnPct ?? null
+                const pos = (ret ?? 0) >= 0
+                const outperformed = ret != null && ret > 15
                 return (
-                  <button key={q.key} onClick={() => setSelectedKey(q.key)}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all whitespace-nowrap"
-                    style={{
-                      background: active ? 'rgba(201,168,76,0.15)' : 'var(--surface)',
-                      border: active ? '1px solid rgba(201,168,76,0.45)' : '1px solid var(--border-dim)',
-                      color: active ? '#C9A84C' : 'var(--text-dim)',
-                    }}>
-                    {q.label}
-                    {tracking && <span className="ml-1 text-[8px]" style={{ color: active ? '#C9A84C' : '#60A5FA' }}>●</span>}
-                  </button>
+                  <tr key={row.symbol}
+                    style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
+                    <td className="px-3 py-2.5 sticky left-0 z-10" style={{ background: 'var(--surface)' }}>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold" style={{ color:'var(--text)' }}>{row.symbol}</span>
+                        <span className="hidden sm:inline text-[10px]" style={{ color:'var(--text-faint)' }}>{row.sector}</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 text-center font-mono text-[11px]" style={{ color:'var(--text-dim)' }}>
+                      {row.pd?.priceThen != null ? `$${row.pd.priceThen.toFixed(2)}` : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                    </td>
+                    <td className="px-3 py-2.5 text-center font-mono text-[11px]" style={{ color:'var(--text-dim)' }}>
+                      {row.pd?.priceNow != null ? `$${row.pd.priceNow.toFixed(2)}` : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      {ret != null ? (
+                        <span className="text-[12px] font-bold" style={{ color: pos ? '#34D399' : '#F87171' }}>
+                          {pos ? '+' : ''}{ret.toFixed(1)}%
+                        </span>
+                      ) : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      {ret != null ? (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                          style={{
+                            background: outperformed ? 'rgba(52,211,153,0.10)' : 'rgba(248,113,113,0.08)',
+                            color:      outperformed ? '#34D399' : '#F87171',
+                            border:     `1px solid ${outperformed ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.2)'}`,
+                          }}>
+                          {outperformed ? '✓ Outperformed' : '~ Below threshold'}
+                        </span>
+                      ) : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                    </td>
+                  </tr>
                 )
               })}
+            </tbody>
+          </table>
+          <p className="px-3 py-2 text-[10px]" style={{ color:'var(--text-faint)', borderTop:'1px solid rgba(255,255,255,0.05)' }}>
+            Sorted by best return. Outperformed = &gt;15% return since quarter-end. Prices are split-adjusted from Yahoo Finance.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Historical View ────────────────────────────────────────────────────────────
+function HistoricalView({ quarterKey, stocks, livePrices, priceLoading }: {
+  quarterKey: string
+  stocks: RadarStock[]
+  livePrices: Record<string, LivePriceRow>
+  priceLoading: boolean
+}) {
+  const quarters = getAvailableQuarters()
+  const qData = HISTORICAL_BY_QUARTER[quarterKey]   // for S&P reference data only
+  const selectedLabel = quarters.find(q => q.key === quarterKey)?.label ?? quarterKey.replace('_', ' ')
+
+  // Compute summary from live prices across the current stocks list
+  const liveReturns = stocks.map(s => livePrices[s.symbol]?.returnPct ?? null).filter((r): r is number => r !== null)
+  const avgReturn = liveReturns.length > 0 ? liveReturns.reduce((a, b) => a + b, 0) / liveReturns.length : 0
+  const outperformed = liveReturns.filter(r => r > 15).length
+  const underperformed = liveReturns.filter(r => r <= 15).length
+
+  return (
+    <div key={quarterKey}>
+      {/* Summary Banner */}
+      <div className="rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center gap-3"
+        style={{ background:'rgba(201,168,76,0.08)', border:'1px solid rgba(201,168,76,0.2)' }}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round" className="flex-shrink-0">
+          <path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/>
+        </svg>
+        <span className="text-[13px] font-bold" style={{ color:'#C9A84C' }}>{selectedLabel} — What these picks returned</span>
+        {priceLoading && (
+          <span className="text-[10px] px-2 py-0.5 rounded-full animate-pulse"
+            style={{ background:'rgba(255,255,255,0.05)', color:'var(--text-faint)' }}>
+            Fetching {selectedLabel} prices…
+          </span>
+        )}
+        {!priceLoading && liveReturns.length > 0 && (
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-col">
+              <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Avg Return Since {selectedLabel}</span>
+              <span className="text-[16px] font-bold" style={{ color:'#34D399' }}>{avgReturn >= 0 ? '+' : ''}{avgReturn.toFixed(1)}%</span>
+            </div>
+            {qData && (
+              <>
+                <div className="flex flex-col">
+                  <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>S&amp;P 500 (same period)</span>
+                  <span className="text-[16px] font-bold" style={{ color:'var(--text-dim)' }}>+{qData.spReturn.toFixed(1)}%</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Alpha</span>
+                  <span className="text-[16px] font-bold" style={{ color:'#C9A84C' }}>
+                    {(avgReturn - qData.spReturn) >= 0 ? '+' : ''}{(avgReturn - qData.spReturn).toFixed(1)}pp
+                  </span>
+                </div>
+              </>
+            )}
+            <div className="flex gap-3 text-[11px] ml-auto">
+              {outperformed > 0 && <span style={{ color:'#34D399' }}>✓ {outperformed} outperformed</span>}
+              {underperformed > 0 && <span style={{ color:'#F87171' }}>✗ {underperformed} below threshold</span>}
             </div>
           </div>
+        )}
+      </div>
 
-          {qData ? (
-            <div key={selectedKey}>
-              {/* Summary Banner */}
-              <div className="rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center gap-3"
-                style={{ background: isTracking ? 'rgba(96,165,250,0.06)' : 'rgba(201,168,76,0.08)', border: `1px solid ${isTracking ? 'rgba(96,165,250,0.2)' : 'rgba(201,168,76,0.2)'}` }}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={isTracking ? '#60A5FA' : '#C9A84C'} strokeWidth="1.5" strokeLinecap="round" className="flex-shrink-0">
-                  <path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/>
-                </svg>
-                <span className="text-[13px] font-bold" style={{ color: isTracking ? '#60A5FA' : '#C9A84C' }}>
-                  {selectedLabel}
-                </span>
-                {priceLoading && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full animate-pulse"
-                    style={{ background:'rgba(255,255,255,0.05)', color:'var(--text-faint)' }}>
-                    Fetching real prices…
-                  </span>
-                )}
-                {isTracking ? (
-                  <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>
-                    {priceLoading ? '' : 'Tracking — returns from quarter-end entry price to today'}
-                  </span>
-                ) : (
-                  !priceLoading && (
-                    <div className="flex flex-wrap items-center gap-4">
-                      <div className="flex flex-col">
-                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Radar Avg Return</span>
-                        <span className="text-[16px] font-bold" style={{ color:'#34D399' }}>
-                          {avgReturn >= 0 ? '+' : ''}{avgReturn.toFixed(1)}%
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>S&amp;P 500 (same period)</span>
-                        <span className="text-[16px] font-bold" style={{ color:'var(--text-dim)' }}>+{qData.spReturn.toFixed(1)}%</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Alpha</span>
-                        <span className="text-[16px] font-bold" style={{ color:'#C9A84C' }}>
-                          {(avgReturn - qData.spReturn) >= 0 ? '+' : ''}{(avgReturn - qData.spReturn).toFixed(1)}pp
-                        </span>
-                      </div>
-                      <div className="flex gap-3 text-[11px] ml-auto">
-                        {confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {confirmedCount} outperformed</span>}
-                        {missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {missedCount} missed</span>}
-                      </div>
-                    </div>
-                  )
-                )}
-                {isTracking && !priceLoading && (
-                  <span className="ml-auto text-[11px]" style={{ color:'#60A5FA' }}>● {qData.stocks.length} tracked</span>
-                )}
-              </div>
+      <div className="flex items-center gap-2 mb-3 ml-1">
+        <span className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+          style={{ background:'rgba(52,211,153,0.08)', border:'1px solid rgba(52,211,153,0.2)', color:'#34D399' }}>
+          ● Real prices from Yahoo Finance
+        </span>
+        <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>
+          Entry = {selectedLabel} quarter-end close · Current = today&apos;s price · Split-adjusted
+        </span>
+      </div>
 
-              <div className="flex items-center gap-2 mb-3 ml-1">
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-medium"
-                  style={{ background:'rgba(52,211,153,0.08)', border:'1px solid rgba(52,211,153,0.2)', color:'#34D399' }}>
-                  ● Real prices from Yahoo Finance
-                </span>
-                <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>
-                  Entry = quarter-end close · Current = today&apos;s price · Split-adjusted
-                </span>
-              </div>
+      <div className="flex flex-col gap-2">
+        {stocks.map((s, i) => (
+          <HistoricalStockRow key={s.symbol} stock={s} priceData={livePrices[s.symbol]} rank={i + 1} />
+        ))}
+      </div>
 
-              <div className="flex flex-col gap-2">
-                {stocksWithLive.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
-              </div>
-            </div>
-          ) : (
-            <div className="card py-8 text-center text-[13px]" style={{ color:'var(--text-faint)' }}>
-              No data available for {selectedLabel} yet.
-            </div>
-          )}
-        </>
-      )}
+      <PerformanceTable stocks={stocks} livePrices={livePrices} quarterLabel={selectedLabel} />
     </div>
   )
 }
@@ -790,41 +877,74 @@ function RadarCard({ stock, inWatchlist, onAddWatchlist, liveMetrics }: {
 }
 
 // ── Comparison Table ──────────────────────────────────────────────────────────
-function ComparisonTable({ stocks, liveMetricsMap }: { stocks: RadarStock[]; liveMetricsMap: Record<string, Record<MetricKey, boolean>> }) {
+function ComparisonTable({ stocks, liveMetricsMap, viewQuarter, livePrices }: {
+  stocks: RadarStock[]
+  liveMetricsMap: Record<string, Record<MetricKey, boolean>>
+  viewQuarter: string
+  livePrices: Record<string, LivePriceRow>
+}) {
   const [open, setOpen] = useState(true)
+  const isHistorical = viewQuarter !== 'current'
+  const quarters = getAvailableQuarters()
+  const quarterLabel = quarters.find(q => q.key === viewQuarter)?.label ?? viewQuarter.replace('_', ' ')
+
   const rows = [...stocks]
     .map(s => {
       const live = liveMetricsMap[s.symbol]
-      return { sym: s.symbol, name: s.name, sector: s.sector, metrics: computeMetrics(s, live), met: countMetrics(s, live) }
+      const pd = livePrices[s.symbol]
+      return {
+        sym: s.symbol, sector: s.sector,
+        metrics: computeMetrics(s, live),
+        met: countMetrics(s, live),
+        ret: pd?.returnPct ?? null,
+        priceThen: pd?.priceThen ?? null,
+        priceNow:  pd?.priceNow  ?? null,
+      }
     })
-    .sort((a, b) => b.met - a.met)
+    .sort((a, b) => isHistorical
+      ? (b.ret ?? -Infinity) - (a.ret ?? -Infinity)   // sort by return when historical
+      : b.met - a.met                                  // sort by metrics met for current
+    )
 
   return (
     <div className="mt-8 mb-4">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 rounded-xl mb-3 transition-all hover:bg-white/[0.03]"
-        style={{ background:'rgba(255,255,255,0.03)', border:'1px solid var(--border-dim)' }}
-      >
-        <div className="flex items-center gap-2">
+        style={{ background:'rgba(255,255,255,0.03)', border:'1px solid var(--border-dim)' }}>
+        <div className="flex items-center gap-2 flex-wrap">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text-dim)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 5h14M5 5v10"/>
           </svg>
-          <span className="text-[13px] font-semibold">Metrics Comparison Table</span>
-          <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>— all companies side-by-side, sorted by metrics met</span>
+          <span className="text-[13px] font-semibold">
+            {isHistorical ? `${quarterLabel} — Performance & Metrics` : 'Metrics Comparison Table'}
+          </span>
+          <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>
+            {isHistorical ? '— sorted by return from quarter-end' : '— all companies side-by-side, sorted by metrics met'}
+          </span>
         </div>
         <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
       </button>
 
       {open && (
         <div className="card overflow-x-auto">
-          <table className="w-full text-[11px] border-collapse" style={{ minWidth: 720 }}>
+          <table className="w-full text-[11px] border-collapse" style={{ minWidth: isHistorical ? 860 : 720 }}>
             <thead>
               <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
                 <th className="text-left px-3 py-3 font-semibold sticky left-0 z-10"
                   style={{ color:'var(--text-faint)', background:'var(--surface)', minWidth:120 }}>
                   Company
                 </th>
+                {isHistorical && (
+                  <>
+                    <th className="px-3 py-3 font-semibold text-center"
+                      style={{ color:'var(--text-faint)', minWidth:110 }}>Entry ({quarterLabel})</th>
+                    <th className="px-3 py-3 font-semibold text-center"
+                      style={{ color:'var(--text-faint)', minWidth:100 }}>Current Price</th>
+                    <th className="px-3 py-3 font-bold text-center"
+                      style={{ color:'#34D399', minWidth:80 }}>Return</th>
+                  </>
+                )}
                 {METRICS.map(m => (
                   <th key={m.key} title={m.desc}
                     className="px-2 py-3 font-semibold text-center cursor-default"
@@ -832,47 +952,71 @@ function ComparisonTable({ stocks, liveMetricsMap }: { stocks: RadarStock[]; liv
                     {m.label}
                   </th>
                 ))}
-                <th className="px-3 py-3 font-bold text-center"
-                  style={{ color:'var(--gold)', minWidth: 72 }}>
-                  Total
-                </th>
+                <th className="px-3 py-3 font-bold text-center" style={{ color:'var(--gold)', minWidth: 72 }}>Total</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, i) => (
-                <tr key={row.sym}
-                  style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
-                  <td className="px-3 py-2.5 sticky left-0 z-10" style={{ background: i % 2 === 0 ? 'var(--surface)' : 'var(--surface)' }}>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold" style={{ color:'var(--text)' }}>{row.sym}</span>
-                      <span className="hidden sm:inline text-[10px]" style={{ color:'var(--text-faint)' }}>{row.sector}</span>
-                    </div>
-                  </td>
-                  {METRICS.map(m => {
-                    const met = row.metrics[m.key]
-                    return (
-                      <td key={m.key} className="px-2 py-2.5 text-center" title={met ? `✓ ${m.label}` : `✗ ${m.label}: ${m.desc}`}>
-                        <span className="text-[13px]" style={{ color: met ? '#34D399' : 'rgba(255,255,255,0.15)' }}>
-                          {met ? '✓' : '✗'}
-                        </span>
-                      </td>
-                    )
-                  })}
-                  <td className="px-3 py-2.5 text-center">
-                    <span className="text-[12px] font-bold px-2 py-0.5 rounded-full"
-                      style={{
-                        background: row.met >= 7 ? 'rgba(201,168,76,0.12)' : row.met >= 5 ? 'rgba(96,165,250,0.10)' : 'rgba(255,255,255,0.05)',
-                        color:      row.met >= 7 ? '#C9A84C'               : row.met >= 5 ? '#60A5FA'               : '#9CA3AF',
-                      }}>
-                      {row.met}/{METRICS.length}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((row, i) => {
+                const pos = (row.ret ?? 0) >= 0
+                const outperformed = row.ret != null && row.ret > 15
+                return (
+                  <tr key={row.sym}
+                    style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
+                    <td className="px-3 py-2.5 sticky left-0 z-10" style={{ background:'var(--surface)' }}>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold" style={{ color:'var(--text)' }}>{row.sym}</span>
+                        <span className="hidden sm:inline text-[10px]" style={{ color:'var(--text-faint)' }}>{row.sector}</span>
+                      </div>
+                    </td>
+                    {isHistorical && (
+                      <>
+                        <td className="px-3 py-2.5 text-center font-mono" style={{ color:'var(--text-dim)' }}>
+                          {row.priceThen != null ? `$${row.priceThen.toFixed(2)}` : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                        </td>
+                        <td className="px-3 py-2.5 text-center font-mono" style={{ color:'var(--text-dim)' }}>
+                          {row.priceNow != null ? `$${row.priceNow.toFixed(2)}` : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          {row.ret != null ? (
+                            <span className="text-[12px] font-bold px-2 py-0.5 rounded-full"
+                              style={{
+                                background: outperformed ? 'rgba(52,211,153,0.10)' : 'rgba(248,113,113,0.08)',
+                                color: pos ? '#34D399' : '#F87171',
+                              }}>
+                              {pos ? '+' : ''}{row.ret.toFixed(1)}%
+                            </span>
+                          ) : <span style={{ color:'var(--text-faint)' }}>—</span>}
+                        </td>
+                      </>
+                    )}
+                    {METRICS.map(m => {
+                      const met = row.metrics[m.key]
+                      return (
+                        <td key={m.key} className="px-2 py-2.5 text-center" title={met ? `✓ ${m.label}` : `✗ ${m.label}: ${m.desc}`}>
+                          <span className="text-[13px]" style={{ color: met ? '#34D399' : 'rgba(255,255,255,0.15)' }}>
+                            {met ? '✓' : '✗'}
+                          </span>
+                        </td>
+                      )
+                    })}
+                    <td className="px-3 py-2.5 text-center">
+                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-full"
+                        style={{
+                          background: row.met >= 7 ? 'rgba(201,168,76,0.12)' : row.met >= 5 ? 'rgba(96,165,250,0.10)' : 'rgba(255,255,255,0.05)',
+                          color:      row.met >= 7 ? '#C9A84C'               : row.met >= 5 ? '#60A5FA'               : '#9CA3AF',
+                        }}>
+                        {row.met}/{METRICS.length}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
           <p className="px-3 py-2 text-[10px]" style={{ color:'var(--text-faint)', borderTop:'1px solid rgba(255,255,255,0.05)' }}>
-            Hover any column header or cell for metric definition. Sorted by most metrics met. Green ✓ = threshold met · Gray ✗ = threshold not met.
+            {isHistorical
+              ? `Sorted by return since ${quarterLabel} quarter-end. Prices are split-adjusted from Yahoo Finance. Metrics reflect current data.`
+              : 'Hover any column header or cell for metric definition. Sorted by most metrics met. Green ✓ = threshold met · Gray ✗ = threshold not met.'}
           </p>
         </div>
       )}
@@ -891,6 +1035,9 @@ export default function RadarPage() {
   const [liveMetricsMap, setLiveMetricsMap] = useState<Record<string, Record<MetricKey, boolean>>>({})
   const [dataSource, setDataSource] = useState<'live' | 'live_yahoo' | 'mock' | 'no_key'>('mock')
   const [liveError, setLiveError] = useState<string | null>(null)
+  const [viewQuarter, setViewQuarter] = useState<string>('current')
+  const [livePrices, setLivePrices] = useState<Record<string, LivePriceRow>>({})
+  const [priceLoading, setPriceLoading] = useState(false)
   const { wl, add } = useWatchlist()
 
   function filterByScreenType(stocks: RadarStock[], type: string): RadarStock[] {
@@ -904,6 +1051,24 @@ export default function RadarPage() {
     [activeTab, screenType]
   )
   const isInsiderTab = activeTab === 'Insider Focus'
+
+  useEffect(() => {
+    if (viewQuarter === 'current') return
+    const symbols = results.map(s => s.symbol).join(',')
+    if (!symbols) return
+    setPriceLoading(true)
+    fetch(`/api/radar-history?symbols=${symbols}&quarter=${viewQuarter}`)
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data?.results)) {
+          const map: Record<string, LivePriceRow> = {}
+          for (const r of data.results as LivePriceRow[]) map[r.symbol] = r
+          setLivePrices(prev => ({ ...prev, ...map }))
+        }
+      })
+      .catch(() => {})
+      .finally(() => setPriceLoading(false))
+  }, [viewQuarter, results])
 
   async function runRadar() {
     setScanning(true)
@@ -1062,56 +1227,84 @@ export default function RadarPage() {
         {/* Results */}
         {hasRun && !scanning && (
           <>
-            {/* Radar Replay */}
-            <RadarReplay visible={true} />
+            {/* Quarter selector — controls the entire results area below */}
+            <QuarterBar viewQuarter={viewQuarter} setViewQuarter={setViewQuarter} />
 
-            {/* Current Results Header */}
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-              <div>
-                <span className="text-[13px] font-semibold">Top {results.length} picks</span>
-                <span className="text-[12px] ml-2" style={{ color:'var(--text-faint)' }}>· {activeTab} · {screenType}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {(dataSource === 'live' || dataSource === 'live_yahoo') && (
-                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
-                    style={{ background:'rgba(52,211,153,0.1)', border:'1px solid rgba(52,211,153,0.25)', color:'#34D399' }}>
-                    ● Live Data
+            <div key={viewQuarter}>
+              {/* Results header */}
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div>
+                  <span className="text-[13px] font-semibold">Top {results.length} picks</span>
+                  <span className="text-[12px] ml-2" style={{ color:'var(--text-faint)' }}>· {activeTab} · {screenType}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {viewQuarter !== 'current' && (
+                    <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                      style={{ background:'rgba(201,168,76,0.12)', border:'1px solid rgba(201,168,76,0.3)', color:'#C9A84C' }}>
+                      ● Real prices from Yahoo Finance
+                    </span>
+                  )}
+                  {viewQuarter === 'current' && (dataSource === 'live' || dataSource === 'live_yahoo') && (
+                    <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                      style={{ background:'rgba(52,211,153,0.1)', border:'1px solid rgba(52,211,153,0.25)', color:'#34D399' }}>
+                      ● Live Data
+                    </span>
+                  )}
+                  {viewQuarter === 'current' && dataSource === 'mock' && (
+                    <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                      style={{ background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-faint)' }}>
+                      ○ Derived Metrics
+                    </span>
+                  )}
+                  <span className="text-[10px] uppercase tracking-[1.2px] px-2.5 py-1 rounded-full"
+                    style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#C9A84C' }}>
+                    {viewQuarter === 'current' ? 'Ranked by Metrics Met' : 'Historical View'}
                   </span>
-                )}
-                {dataSource === 'mock' && (
-                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
-                    style={{ background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-faint)' }}>
-                    ○ Derived Metrics
-                  </span>
-                )}
-                <span className="text-[10px] uppercase tracking-[1.2px] px-2.5 py-1 rounded-full"
-                  style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#C9A84C' }}>
-                  Ranked by Metrics Met
-                </span>
+                </div>
               </div>
-            </div>
 
-            {liveError && (
-              <div className="mb-3 px-3 py-2 rounded-lg text-[11px]"
-                style={{ background:'rgba(248,113,113,0.06)', border:'1px solid rgba(248,113,113,0.15)', color:'#F87171' }}>
-                ⚠ {liveError}
-              </div>
-            )}
+              {liveError && viewQuarter === 'current' && (
+                <div className="mb-3 px-3 py-2 rounded-lg text-[11px]"
+                  style={{ background:'rgba(248,113,113,0.06)', border:'1px solid rgba(248,113,113,0.15)', color:'#F87171' }}>
+                  ⚠ {liveError}
+                </div>
+              )}
 
-            <div className="flex flex-col gap-3">
-              {results.map(stock => (
-                <RadarCard
-                  key={stock.symbol}
-                  stock={stock}
-                  inWatchlist={wl.has(stock.symbol)}
-                  onAddWatchlist={add}
-                  liveMetrics={liveMetricsMap[stock.symbol]}
+              {/* Stock cards — RadarCard for current, HistoricalStockRow for historical */}
+              {viewQuarter === 'current' ? (
+                <div className="flex flex-col gap-3">
+                  {results.map(stock => (
+                    <RadarCard key={stock.symbol} stock={stock}
+                      inWatchlist={wl.has(stock.symbol)} onAddWatchlist={add}
+                      liveMetrics={liveMetricsMap[stock.symbol]} />
+                  ))}
+                </div>
+              ) : (
+                <>
+                  {priceLoading && (
+                    <div className="mb-3 px-3 py-2 rounded-lg text-[11px] animate-pulse"
+                      style={{ background:'rgba(201,168,76,0.06)', border:'1px solid rgba(201,168,76,0.15)', color:'#C9A84C' }}>
+                      Fetching historical prices from Yahoo Finance…
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-2">
+                    {results.map((s, i) => (
+                      <HistoricalStockRow key={s.symbol} stock={s} priceData={livePrices[s.symbol]} rank={i + 1} />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* Unified comparison table — always visible, responds to quarter */}
+              {results.length > 0 && (
+                <ComparisonTable
+                  stocks={results}
+                  liveMetricsMap={liveMetricsMap}
+                  viewQuarter={viewQuarter}
+                  livePrices={livePrices}
                 />
-              ))}
+              )}
             </div>
-
-            {/* Comparison Table */}
-            {results.length > 0 && <ComparisonTable stocks={results} liveMetricsMap={liveMetricsMap} />}
           </>
         )}
       </div>
