@@ -1,7 +1,8 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import AppShell from '@/components/layout/AppShell'
 import Link from 'next/link'
+import type { MetricsResult } from '@/app/api/radar-metrics/route'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface RadarStock {
@@ -41,7 +42,8 @@ const METRICS = [
 type MetricKey = typeof METRICS[number]['key']
 
 /** Derive objective metric pass/fail from existing quantitative scores (no human bias). */
-function computeMetrics(s: RadarStock): Record<MetricKey, boolean> {
+function computeMetrics(s: RadarStock, live?: Record<MetricKey, boolean>): Record<MetricKey, boolean> {
+  if (live) return live
   const { compositeScore: cs, acceleration: a, value: v, quality: q } = s
   return {
     revGrowth:   a >= 72,
@@ -54,8 +56,8 @@ function computeMetrics(s: RadarStock): Record<MetricKey, boolean> {
     lowDebt:     v >= 62,
   }
 }
-function countMetrics(s: RadarStock): number {
-  return Object.values(computeMetrics(s)).filter(Boolean).length
+function countMetrics(s: RadarStock, live?: Record<MetricKey, boolean>): number {
+  return Object.values(computeMetrics(s, live)).filter(Boolean).length
 }
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
@@ -608,15 +610,16 @@ function RadarReplay({ visible }: { visible: boolean }) {
 }
 
 // ── Radar Card ────────────────────────────────────────────────────────────────
-function RadarCard({ stock, inWatchlist, onAddWatchlist }: {
+function RadarCard({ stock, inWatchlist, onAddWatchlist, liveMetrics }: {
   stock: RadarStock | InsiderStock
   inWatchlist: boolean
   onAddWatchlist: (symbol: string, name: string, sector: string) => void
+  liveMetrics?: Record<MetricKey, boolean>
 }) {
   const [justAdded, setJustAdded] = useState(false)
   const insider = isInsider(stock)
-  const metrics = computeMetrics(stock)
-  const metricsMet = countMetrics(stock)
+  const metrics = computeMetrics(stock, liveMetrics)
+  const metricsMet = countMetrics(stock, liveMetrics)
 
   function handleWatchlist() {
     if (inWatchlist || justAdded) return
@@ -697,10 +700,13 @@ function RadarCard({ stock, inWatchlist, onAddWatchlist }: {
 }
 
 // ── Comparison Table ──────────────────────────────────────────────────────────
-function ComparisonTable({ stocks }: { stocks: RadarStock[] }) {
+function ComparisonTable({ stocks, liveMetricsMap }: { stocks: RadarStock[]; liveMetricsMap: Record<string, Record<MetricKey, boolean>> }) {
   const [open, setOpen] = useState(true)
   const rows = [...stocks]
-    .map(s => ({ sym: s.symbol, name: s.name, sector: s.sector, metrics: computeMetrics(s), met: countMetrics(s) }))
+    .map(s => {
+      const live = liveMetricsMap[s.symbol]
+      return { sym: s.symbol, name: s.name, sector: s.sector, metrics: computeMetrics(s, live), met: countMetrics(s, live) }
+    })
     .sort((a, b) => b.met - a.met)
 
   return (
@@ -791,12 +797,11 @@ export default function RadarPage() {
   const [hasRun, setHasRun] = useState(false)
   const [scanning, setScanning] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  // Live metrics from FMP: symbol → metrics record
+  const [liveMetricsMap, setLiveMetricsMap] = useState<Record<string, Record<MetricKey, boolean>>>({})
+  const [dataSource, setDataSource] = useState<'live' | 'mock' | 'no_key'>('mock')
+  const [liveError, setLiveError] = useState<string | null>(null)
   const { wl, add } = useWatchlist()
-
-  function runRadar() {
-    setScanning(true)
-    setTimeout(() => { setScanning(false); setHasRun(true) }, 1400)
-  }
 
   function filterByScreenType(stocks: RadarStock[], type: string): RadarStock[] {
     if (type === 'Deep Value') return stocks.filter(s => s.value >= 72)
@@ -804,8 +809,48 @@ export default function RadarPage() {
     return stocks
   }
 
-  const results = filterByScreenType(MOCK_BY_TAB[activeTab] || [], screenType)
+  const results = useMemo(
+    () => filterByScreenType(MOCK_BY_TAB[activeTab] || [], screenType),
+    [activeTab, screenType]
+  )
   const isInsiderTab = activeTab === 'Insider Focus'
+
+  async function runRadar() {
+    setScanning(true)
+    setLiveError(null)
+
+    // Fire FMP metrics fetch in parallel with the UI delay
+    const symbols = results.map(s => s.symbol).join(',')
+    const fetchPromise = fetch(`/api/radar-metrics?symbols=${symbols}`)
+      .then(r => r.json())
+      .catch(() => null)
+
+    // Minimum 1.4s animation for UX
+    const [data] = await Promise.all([
+      fetchPromise,
+      new Promise(res => setTimeout(res, 1400)),
+    ])
+
+    if (data?.source === 'live' && Array.isArray(data.results)) {
+      const map: Record<string, Record<MetricKey, boolean>> = {}
+      for (const r of data.results as MetricsResult[]) {
+        if (r.source === 'live' && r.metrics) {
+          map[r.symbol] = r.metrics as Record<MetricKey, boolean>
+        }
+      }
+      setLiveMetricsMap(prev => ({ ...prev, ...map }))
+      const liveCount = Object.keys(map).length
+      setDataSource(liveCount > 0 ? 'live' : 'mock')
+    } else if (data?.source === 'no_key') {
+      setDataSource('no_key')
+    } else {
+      setLiveError('Could not fetch live data — showing derived metrics.')
+      setDataSource('mock')
+    }
+
+    setScanning(false)
+    setHasRun(true)
+  }
 
   return (
     <AppShell>
@@ -917,7 +962,7 @@ export default function RadarPage() {
               </svg>
             </div>
             <h3 className="text-[16px] font-semibold mb-1">Scanning the market…</h3>
-            <p className="text-[13px]" style={{ color:'var(--text-faint)' }}>Checking 8 objective metrics across 2,400+ stocks</p>
+            <p className="text-[13px]" style={{ color:'var(--text-faint)' }}>Fetching live financials and checking 8 objective metrics…</p>
           </div>
         )}
 
@@ -928,16 +973,44 @@ export default function RadarPage() {
             <RadarReplay visible={true} />
 
             {/* Current Results Header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
               <div>
                 <span className="text-[13px] font-semibold">Top {results.length} picks</span>
                 <span className="text-[12px] ml-2" style={{ color:'var(--text-faint)' }}>· {activeTab} · {screenType}</span>
               </div>
-              <span className="text-[10px] uppercase tracking-[1.2px] px-2.5 py-1 rounded-full"
-                style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#C9A84C' }}>
-                Ranked by Metrics Met
-              </span>
+              <div className="flex items-center gap-2">
+                {dataSource === 'live' && (
+                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                    style={{ background:'rgba(52,211,153,0.1)', border:'1px solid rgba(52,211,153,0.25)', color:'#34D399' }}>
+                    ● Live FMP Data
+                  </span>
+                )}
+                {dataSource === 'no_key' && (
+                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                    style={{ background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-faint)' }}
+                    title="Add FMP_API_KEY to .env.local to enable live metrics">
+                    ○ Mock Data · Add FMP key for live
+                  </span>
+                )}
+                {dataSource === 'mock' && (
+                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
+                    style={{ background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-faint)' }}>
+                    ○ Derived Metrics
+                  </span>
+                )}
+                <span className="text-[10px] uppercase tracking-[1.2px] px-2.5 py-1 rounded-full"
+                  style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#C9A84C' }}>
+                  Ranked by Metrics Met
+                </span>
+              </div>
             </div>
+
+            {liveError && (
+              <div className="mb-3 px-3 py-2 rounded-lg text-[11px]"
+                style={{ background:'rgba(248,113,113,0.06)', border:'1px solid rgba(248,113,113,0.15)', color:'#F87171' }}>
+                ⚠ {liveError}
+              </div>
+            )}
 
             <div className="flex flex-col gap-3">
               {results.map(stock => (
@@ -946,12 +1019,13 @@ export default function RadarPage() {
                   stock={stock}
                   inWatchlist={wl.has(stock.symbol)}
                   onAddWatchlist={add}
+                  liveMetrics={liveMetricsMap[stock.symbol]}
                 />
               ))}
             </div>
 
             {/* Comparison Table */}
-            {results.length > 0 && <ComparisonTable stocks={results} />}
+            {results.length > 0 && <ComparisonTable stocks={results} liveMetricsMap={liveMetricsMap} />}
           </>
         )}
       </div>
