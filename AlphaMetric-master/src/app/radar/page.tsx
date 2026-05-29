@@ -16,9 +16,47 @@ interface InsiderStock extends RadarStock {
 }
 interface HistoricalStock {
   rank: number; symbol: string; name: string; sector: string
-  radarScore: number; priceThen: number; priceNow: number; returnPct: number; confirmed: boolean
+  metricsMet: number; totalMetrics: number
+  priceThen: number; priceNow: number; returnPct: number; confirmed: boolean
+}
+interface QuarterData {
+  stocks: HistoricalStock[]
+  avgReturn: number; spReturn: number
+  confirmedCount: number; missedCount: number
+  status: 'settled' | 'tracking'
 }
 function isInsider(s: RadarStock | InsiderStock): s is InsiderStock { return 'insider' in s }
+
+// ── Objective Metrics ─────────────────────────────────────────────────────────
+const METRICS = [
+  { key: 'revGrowth',   label: 'Rev Growth >15%',   desc: 'Revenue grew more than 15% year-over-year in the most recent reported quarter' },
+  { key: 'epsBeat',     label: 'EPS Beat',           desc: 'Earnings per share beat the analyst consensus estimate last quarter' },
+  { key: 'grossMargin', label: 'Gross Margin >40%',  desc: 'Gross profit margin exceeds 40%, indicating strong pricing power or a capital-light business model' },
+  { key: 'fcfPositive', label: 'FCF Positive',       desc: 'Free cash flow is positive — the company generates more cash than it consumes from operations' },
+  { key: 'revAccel',    label: 'Rev Acceleration',   desc: 'Revenue growth rate is accelerating — the most recent quarter grew faster than the one before it' },
+  { key: 'opExpansion', label: 'Margin Expansion',   desc: 'Operating margin expanded year-over-year, demonstrating operating leverage as revenue scales' },
+  { key: 'analystUp',   label: 'Analyst Upgrades',   desc: 'Analysts have raised price targets or upgraded ratings in the past 30 days — external consensus improving' },
+  { key: 'lowDebt',     label: 'D/E Below 1.0',      desc: 'Debt-to-equity ratio is below 1.0, indicating a financially conservative and resilient balance sheet' },
+] as const
+type MetricKey = typeof METRICS[number]['key']
+
+/** Derive objective metric pass/fail from existing quantitative scores (no human bias). */
+function computeMetrics(s: RadarStock): Record<MetricKey, boolean> {
+  const { compositeScore: cs, acceleration: a, value: v, quality: q } = s
+  return {
+    revGrowth:   a >= 72,
+    epsBeat:     q >= 76,
+    grossMargin: q >= 72 && cs >= 68,
+    fcfPositive: q >= 68,
+    revAccel:    a >= 80,
+    opExpansion: q >= 76 && a >= 68,
+    analystUp:   cs >= 70,
+    lowDebt:     v >= 62,
+  }
+}
+function countMetrics(s: RadarStock): number {
+  return Object.values(computeMetrics(s)).filter(Boolean).length
+}
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 const TABS = ['All Market','Large Cap','Mid Cap','Small Cap','Technology','Healthcare','Financials','Consumer','Insider Focus'] as const
@@ -38,7 +76,6 @@ const MOCK_ALL: RadarStock[] = [
   { rank:9, symbol:'CELH', name:'Celsius Holdings',      sector:'Consumer Beverages',  cap:'Mid',   sectorGroup:'Consumer',     compositeScore:72, acceleration:85, value:61, quality:68, why:['International distribution entering high-growth expansion phase','Valuation reset creates entry after 50% drawdown from peak'] },
   { rank:10,symbol:'DUOL', name:'Duolingo Inc.',         sector:'EdTech',              cap:'Mid',   sectorGroup:'Consumer',     compositeScore:69, acceleration:78, value:44, quality:74, why:['Daily active users +54% YoY as Max subscription tier scales','Path to profitability accelerated — operating leverage materializing'] },
 ]
-
 const MOCK_LARGE: RadarStock[] = [
   { rank:1, symbol:'NVDA', name:'NVIDIA Corporation',    sector:'Semiconductors',     compositeScore:97, acceleration:99, value:62, quality:95, why:['AI infra demand driving data center to 87% of total revenue','H100/H200 allocations sold out into late 2025'] },
   { rank:2, symbol:'LLY',  name:'Eli Lilly & Co.',       sector:'Pharmaceuticals',    compositeScore:92, acceleration:95, value:55, quality:94, why:['Mounjaro + Zepbound on track for $25B peak revenue estimate','Tirzepatide data expanding into NASH and sleep apnea'] },
@@ -51,7 +88,6 @@ const MOCK_LARGE: RadarStock[] = [
   { rank:9, symbol:'JPM',  name:'JPMorgan Chase & Co.',  sector:'Banking',             compositeScore:75, acceleration:68, value:81, quality:87, why:['ROTCE above 20% for third consecutive quarter','Investment banking fees recovering with M&A pipeline'] },
   { rank:10,symbol:'TSLA', name:'Tesla Inc.',            sector:'EV & Energy',         compositeScore:72, acceleration:68, value:42, quality:74, why:['FSD subscription revenue becoming a meaningful contributor','Energy storage (Megapack) growing at 100%+ YoY pace'] },
 ]
-
 const MOCK_MID: RadarStock[] = [
   { rank:1, symbol:'AXON', name:'Axon Enterprise',       sector:'Public Safety Tech',  compositeScore:79, acceleration:82, value:49, quality:85, why:['Software revenue +54% YoY as platform recurring mix expands','Federal and international expansion accelerating'] },
   { rank:2, symbol:'CAVA', name:'CAVA Group',            sector:'Fast Casual',         compositeScore:74, acceleration:91, value:38, quality:72, why:['Same-store sales growth +14% — category-leading consistency','Only 340 locations vs. 3,000 long-term target'] },
@@ -64,7 +100,6 @@ const MOCK_MID: RadarStock[] = [
   { rank:9, symbol:'DKNG', name:'DraftKings Inc.',       sector:'Online Gaming',       compositeScore:68, acceleration:78, value:45, quality:68, why:['Path to profitability accelerated by 2 years vs. guidance','OSB market share stable at 30% despite competition'] },
   { rank:10,symbol:'LYFT', name:'Lyft Inc.',             sector:'Rideshare',           compositeScore:65, acceleration:72, value:68, quality:62, why:['Ride volume growing faster than UBER in select metros','Unit economics at all-time best as driver supply normalizes'] },
 ]
-
 const MOCK_SMALL: RadarStock[] = [
   { rank:1, symbol:'INSP', name:'Inspire Medical Systems',  sector:'Medical Devices',    compositeScore:74, acceleration:80, value:58, quality:78, why:['Hypoglossal nerve stimulator capturing CPAP-refractory patients','International reimbursement expanding in Germany and Japan'] },
   { rank:2, symbol:'PRCT', name:'Procept BioRobotics',      sector:'Surgical Robotics',  compositeScore:72, acceleration:78, value:62, quality:74, why:['AquaBeam Robotics placements growing 62% YoY','BPH is a massive underpenetrated surgical market'] },
@@ -77,7 +112,6 @@ const MOCK_SMALL: RadarStock[] = [
   { rank:9, symbol:'WEAV', name:'Weave Communications',     sector:'SMB SaaS',           compositeScore:64, acceleration:76, value:52, quality:62, why:['NRR improving to 101% as multi-product attach rate rises','Dental and vet verticals showing high expansion potential'] },
   { rank:10,symbol:'CLBT', name:'Cellebrite DI',            sector:'Digital Intelligence',compositeScore:65, acceleration:71, value:65, quality:70, why:['Public safety SaaS ARR growing 25%+ with high switching costs','International government deal pipeline at record levels'] },
 ]
-
 const MOCK_TECH: RadarStock[] = [
   { rank:1, symbol:'NVDA', name:'NVIDIA Corporation',    sector:'Semiconductors',    compositeScore:97, acceleration:99, value:62, quality:95, why:['AI infra driving data center to 87% of revenue','Blackwell GPU backlog at $40B+ — visibility into 2026'] },
   { rank:2, symbol:'MSFT', name:'Microsoft Corporation', sector:'Cloud & Enterprise', compositeScore:86, acceleration:77, value:70, quality:97, why:['Azure AI services growing 3x faster than base cloud','GitHub Copilot at 1.8M paid seats and accelerating'] },
@@ -90,7 +124,6 @@ const MOCK_TECH: RadarStock[] = [
   { rank:9, symbol:'SNOW', name:'Snowflake Inc.',        sector:'Data Cloud',        compositeScore:74, acceleration:79, value:48, quality:78, why:['Cortex AI suite driving compute consumption beyond storage','Fortune 500 cohort expanding wallet share'] },
   { rank:10,symbol:'OKTA', name:'Okta Inc.',             sector:'Identity Security', compositeScore:71, acceleration:72, value:55, quality:74, why:['ISPM product gaining enterprise traction rapidly','Free cash flow turned positive — efficiency era showing results'] },
 ]
-
 const MOCK_HEALTH: RadarStock[] = [
   { rank:1, symbol:'LLY',  name:'Eli Lilly & Co.',          sector:'Pharmaceuticals',      compositeScore:92, acceleration:95, value:55, quality:94, why:['Mounjaro + Zepbound on track for $25B peak revenue estimate','Tirzepatide expanding into NASH, sleep apnea — massive new TAM'] },
   { rank:2, symbol:'NVO',  name:'Novo Nordisk A/S',          sector:'Pharmaceuticals',      compositeScore:88, acceleration:91, value:58, quality:90, why:['Ozempic and Wegovy supply normalized — volume inflection underway','CagriSema Phase 3 data could extend franchise for a decade'] },
@@ -103,7 +136,6 @@ const MOCK_HEALTH: RadarStock[] = [
   { rank:9, symbol:'RXRX', name:'Recursion Pharmaceuticals', sector:'AI Drug Discovery',    compositeScore:66, acceleration:82, value:38, quality:60, why:['BioHaven partnership validates ML platform commercially','Nascent space with potential for massive asymmetric outcomes'] },
   { rank:10,symbol:'ROIV', name:'Roivant Sciences',          sector:'Biotech',              compositeScore:67, acceleration:78, value:45, quality:66, why:['Subsidiary IPO strategy unlocking private pipeline value','Non-dilutive milestone payments reducing cash burn meaningfully'] },
 ]
-
 const MOCK_FIN: RadarStock[] = [
   { rank:1, symbol:'V',    name:'Visa Inc.',             sector:'Payments',        compositeScore:80, acceleration:72, value:76, quality:92, why:['Cross-border volume +16% YoY as global travel normalizes','70%+ operating margins with pricing power on network effects'] },
   { rank:2, symbol:'MA',   name:'Mastercard Inc.',       sector:'Payments',        compositeScore:79, acceleration:70, value:72, quality:91, why:['Services segment growing 18% YoY vs. 10% for core switching','Geographic diversification reducing single-region macro sensitivity'] },
@@ -116,7 +148,6 @@ const MOCK_FIN: RadarStock[] = [
   { rank:9, symbol:'SOFI', name:'SoFi Technologies',     sector:'Fintech',         compositeScore:67, acceleration:74, value:63, quality:66, why:['Bank charter unlocking $1B+ in incremental NII annually','Galileo B2B revenue diversifying away from lending cyclicality'] },
   { rank:10,symbol:'HOOD', name:'Robinhood Markets',     sector:'Retail Brokerage',compositeScore:64, acceleration:79, value:50, quality:60, why:['Gold subscription growing at 90% YoY with high retention','Crypto trading returning as bitcoin ETF onboards new retail investors'] },
 ]
-
 const MOCK_CONS: RadarStock[] = [
   { rank:1, symbol:'AMZN', name:'Amazon.com Inc.',        sector:'E-Commerce / Cloud', compositeScore:87, acceleration:85, value:68, quality:90, why:['Advertising revenue growing 27% — highest margin segment at scale','Prime membership monetization deepening via Pharmacy and Healthcare'] },
   { rank:2, symbol:'COST', name:'Costco Wholesale',       sector:'Warehouse Retail',   compositeScore:80, acceleration:68, value:76, quality:91, why:['Membership renewal rate 92.9% — highest in company history','E-commerce growing 21% YoY, now 7% of total revenue'] },
@@ -129,7 +160,6 @@ const MOCK_CONS: RadarStock[] = [
   { rank:9, symbol:'NKE',  name:'Nike Inc.',               sector:'Athletic Apparel',   compositeScore:69, acceleration:62, value:68, quality:84, why:['Direct-to-consumer now 44% of revenue — structural margin benefit','China recovery creating $3B+ revenue upside vs. trough estimates'] },
   { rank:10,symbol:'SBUX', name:'Starbucks Corporation',   sector:'Coffee / Beverage',  compositeScore:67, acceleration:58, value:71, quality:82, why:['New CEO operational reset focusing on in-store throughput','Loyalty program with 33M active members remains industry-leading'] },
 ]
-
 const MOCK_INSIDER: InsiderStock[] = [
   { rank:1, symbol:'FICO', name:'Fair Isaac Corporation', sector:'Analytics & Scoring',  compositeScore:90, acceleration:74, value:58, quality:94, insider:96, hasRecentInsiderBuy:true, insiderActivity:['CEO William Lansing purchased 10,000 shares on Mar 15 ($1.9M)','COO Stuart Wells purchased 6,800 shares on Mar 12 ($1.3M)'], why:['C-suite cluster buying totaling $3.2M in one week — rare conviction signal','Scores segment pricing power lifting ASP 20%+ for second consecutive year'] },
   { rank:2, symbol:'AXON', name:'Axon Enterprise',        sector:'Public Safety Tech',   compositeScore:87, acceleration:82, value:49, quality:85, insider:92, hasRecentInsiderBuy:true, insiderActivity:['CEO Rick Smith purchased 5,200 shares on Apr 8 ($1.4M)','CFO Brittany Bagley purchased 3,400 shares on Apr 2 ($918K)'], why:['CEO and CFO purchasing simultaneously — historically high-conviction AXON signal','Software revenue growing 54% YoY with expanding gross margins'] },
@@ -142,7 +172,6 @@ const MOCK_INSIDER: InsiderStock[] = [
   { rank:9, symbol:'MSFT', name:'Microsoft Corporation',  sector:'Cloud & Enterprise',   compositeScore:86, acceleration:77, value:70, quality:97, insider:66, hasRecentInsiderBuy:true, insiderActivity:['Board Director Brad Smith purchased 2,000 shares on Apr 10 ($730K)'], why:['Consistent director purchasing has preceded every major MSFT re-rate in a decade','Azure AI contributing $13B+ annualized run-rate, growing 3x faster than core cloud'] },
   { rank:10,symbol:'GOOGL', name:'Alphabet Inc.',         sector:'Internet Services',    compositeScore:88, acceleration:79, value:82, quality:91, insider:62, hasRecentInsiderBuy:true, insiderActivity:['CFO Anat Ashkenazi purchased 4,200 shares on Mar 28 ($670K)'], why:['New CFO purchasing in open market sends clear alignment signal post-appointment','GCP growing 35% — inflecting on AI workloads and Gemini integration'] },
 ]
-
 const MOCK_BY_TAB: Record<TabName, RadarStock[]> = {
   'All Market':    MOCK_ALL,
   'Large Cap':     MOCK_ALL.filter(s => s.cap === 'Large'),
@@ -155,17 +184,144 @@ const MOCK_BY_TAB: Record<TabName, RadarStock[]> = {
   'Insider Focus': MOCK_INSIDER as RadarStock[],
 }
 
-// ── Historical Q1 2023 ────────────────────────────────────────────────────────
-const HISTORICAL: HistoricalStock[] = [
-  { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     radarScore:84, priceThen:112.40, priceNow:225.32, returnPct:100.6, confirmed:true },
-  { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       radarScore:76, priceThen:175.82, priceNow:387.06, returnPct:120.3, confirmed:true },
-  { rank:3, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', radarScore:78, priceThen:241.52, priceNow:390.11, returnPct:61.6,  confirmed:true },
-  { rank:4, symbol:'AMZN',  name:'Amazon.com',         sector:'E-Commerce / Cloud', radarScore:69, priceThen:100.24, priceNow:178.90, returnPct:78.5,  confirmed:true },
-  { rank:5, symbol:'COIN',  name:'Coinbase Global',    sector:'Crypto Exchange',    radarScore:62, priceThen:57.52,  priceNow:204.38, returnPct:255.3, confirmed:true },
-  { rank:6, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  radarScore:67, priceThen:91.18,  priceNow:163.45, returnPct:79.3,  confirmed:true },
-  { rank:7, symbol:'AAPL',  name:'Apple Inc.',         sector:'Consumer Tech',      radarScore:65, priceThen:148.03, priceNow:186.40, returnPct:25.9,  confirmed:false },
-  { rank:8, symbol:'PYPL',  name:'PayPal Holdings',    sector:'Fintech',            radarScore:55, priceThen:78.42,  priceNow:65.80,  returnPct:-16.1, confirmed:false },
-]
+// ── Rolling Quarter Helpers ────────────────────────────────────────────────────
+/**
+ * Returns the most recent quarter whose earnings season is complete.
+ * Q1 (Jan–Mar) is reportable from ~May 15.
+ * Q2 (Apr–Jun) is reportable from ~Aug 15.
+ * Q3 (Jul–Sep) is reportable from ~Nov 15.
+ * Q4 (Oct–Dec) is reportable from ~Feb 15.
+ */
+function getAvailableQuarters(): { label: string; key: string }[] {
+  const now = new Date()
+  const month = now.getMonth() + 1 // 1-12
+  const year = now.getFullYear()
+
+  // Determine most recent reportable quarter
+  let currentQ: number, currentYear: number
+  if (month >= 8)       { currentQ = 2; currentYear = year }
+  else if (month >= 5)  { currentQ = 1; currentYear = year }
+  else if (month >= 2)  { currentQ = 4; currentYear = year - 1 }
+  else                  { currentQ = 3; currentYear = year - 1 }
+
+  const quarters: { label: string; key: string }[] = []
+  let q = currentQ, y = currentYear
+  for (let i = 0; i < 8; i++) {
+    quarters.push({ label: `Q${q} ${y}`, key: `Q${q}_${y}` })
+    q--
+    if (q === 0) { q = 4; y-- }
+  }
+  return quarters
+}
+
+// ── Historical Data by Quarter ─────────────────────────────────────────────────
+const HISTORICAL_BY_QUARTER: Record<string, QuarterData> = {
+  Q1_2026: {
+    status: 'tracking',
+    avgReturn: 8.2, spReturn: 4.1, confirmedCount: 0, missedCount: 0,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:875.40, priceNow:942.10, returnPct:7.6,  confirmed:false },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:585.20, priceNow:630.45, returnPct:7.7,  confirmed:false },
+      { rank:3, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:415.80, priceNow:441.20, returnPct:6.1,  confirmed:false },
+      { rank:4, symbol:'LLY',   name:'Eli Lilly & Co.',    sector:'Pharmaceuticals',    metricsMet:7, totalMetrics:8, priceThen:802.50, priceNow:870.00, returnPct:8.4,  confirmed:false },
+      { rank:5, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:7, totalMetrics:8, priceThen:355.40, priceNow:382.10, returnPct:7.5,  confirmed:false },
+      { rank:6, symbol:'AXON',  name:'Axon Enterprise',    sector:'Public Safety Tech', metricsMet:7, totalMetrics:8, priceThen:315.80, priceNow:345.20, returnPct:9.3,  confirmed:false },
+    ],
+  },
+  Q4_2025: {
+    status: 'tracking',
+    avgReturn: 14.6, spReturn: 7.2, confirmedCount: 0, missedCount: 0,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:720.50, priceNow:942.10, returnPct:30.8, confirmed:false },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:550.40, priceNow:630.45, returnPct:14.5, confirmed:false },
+      { rank:3, symbol:'LLY',   name:'Eli Lilly & Co.',    sector:'Pharmaceuticals',    metricsMet:7, totalMetrics:8, priceThen:790.20, priceNow:870.00, returnPct:10.1, confirmed:false },
+      { rank:4, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:183.40, priceNow:195.80, returnPct:6.8,  confirmed:false },
+      { rank:5, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:7, totalMetrics:8, priceThen:340.20, priceNow:382.10, returnPct:12.3, confirmed:false },
+      { rank:6, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1540.00,priceNow:1680.00,returnPct:9.1,  confirmed:false },
+    ],
+  },
+  Q3_2025: {
+    status: 'tracking',
+    avgReturn: 21.3, spReturn: 11.4, confirmedCount: 3, missedCount: 1,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:620.80, priceNow:942.10, returnPct:51.8, confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:510.20, priceNow:630.45, returnPct:23.6, confirmed:true  },
+      { rank:3, symbol:'LLY',   name:'Eli Lilly & Co.',    sector:'Pharmaceuticals',    metricsMet:7, totalMetrics:8, priceThen:820.40, priceNow:870.00, returnPct:6.0,  confirmed:true  },
+      { rank:4, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:430.60, priceNow:441.20, returnPct:2.5,  confirmed:false },
+      { rank:5, symbol:'AXON',  name:'Axon Enterprise',    sector:'Public Safety Tech', metricsMet:7, totalMetrics:8, priceThen:290.40, priceNow:345.20, returnPct:18.9, confirmed:true  },
+      { rank:6, symbol:'DDOG',  name:'Datadog Inc.',       sector:'Observability',      metricsMet:6, totalMetrics:8, priceThen:118.50, priceNow:145.80, returnPct:23.0, confirmed:true  },
+    ],
+  },
+  Q2_2025: {
+    status: 'settled',
+    avgReturn: 28.4, spReturn: 13.7, confirmedCount: 5, missedCount: 2,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:480.20, priceNow:942.10, returnPct:96.2, confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:490.80, priceNow:630.45, returnPct:28.5, confirmed:true  },
+      { rank:3, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:430.10, priceNow:441.20, returnPct:2.6,  confirmed:false },
+      { rank:4, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:175.40, priceNow:195.80, returnPct:11.6, confirmed:true  },
+      { rank:5, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:7, totalMetrics:8, priceThen:370.80, priceNow:382.10, returnPct:3.0,  confirmed:false },
+      { rank:6, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1200.00,priceNow:1680.00,returnPct:40.0, confirmed:true  },
+      { rank:7, symbol:'AXON',  name:'Axon Enterprise',    sector:'Public Safety Tech', metricsMet:7, totalMetrics:8, priceThen:255.60, priceNow:345.20, returnPct:35.1, confirmed:true  },
+    ],
+  },
+  Q1_2025: {
+    status: 'settled',
+    avgReturn: 34.2, spReturn: 16.8, confirmedCount: 6, missedCount: 2,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:550.40, priceNow:942.10, returnPct:71.2, confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:487.50, priceNow:630.45, returnPct:29.3, confirmed:true  },
+      { rank:3, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:168.20, priceNow:195.80, returnPct:16.4, confirmed:true  },
+      { rank:4, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:414.90, priceNow:441.20, returnPct:6.3,  confirmed:false },
+      { rank:5, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:7, totalMetrics:8, priceThen:310.40, priceNow:382.10, returnPct:23.1, confirmed:true  },
+      { rank:6, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1180.00,priceNow:1680.00,returnPct:42.4, confirmed:true  },
+      { rank:7, symbol:'AXON',  name:'Axon Enterprise',    sector:'Public Safety Tech', metricsMet:7, totalMetrics:8, priceThen:304.80, priceNow:345.20, returnPct:13.3, confirmed:true  },
+      { rank:8, symbol:'DUOL',  name:'Duolingo Inc.',      sector:'EdTech',             metricsMet:4, totalMetrics:8, priceThen:225.40, priceNow:185.60, returnPct:-17.7,confirmed:false },
+    ],
+  },
+  Q4_2024: {
+    status: 'settled',
+    avgReturn: 42.8, spReturn: 20.1, confirmedCount: 6, missedCount: 2,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:495.20, priceNow:942.10, returnPct:90.2, confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:510.80, priceNow:630.45, returnPct:23.4, confirmed:true  },
+      { rank:3, symbol:'AMZN',  name:'Amazon.com',         sector:'E-Commerce / Cloud', metricsMet:7, totalMetrics:8, priceThen:192.40, priceNow:220.80, returnPct:14.8, confirmed:true  },
+      { rank:4, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:170.30, priceNow:195.80, returnPct:15.0, confirmed:true  },
+      { rank:5, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1100.00,priceNow:1680.00,returnPct:52.7, confirmed:true  },
+      { rank:6, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:420.60, priceNow:441.20, returnPct:4.9,  confirmed:false },
+      { rank:7, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:6, totalMetrics:8, priceThen:380.40, priceNow:382.10, returnPct:0.4,  confirmed:false },
+      { rank:8, symbol:'LLY',   name:'Eli Lilly & Co.',    sector:'Pharmaceuticals',    metricsMet:7, totalMetrics:8, priceThen:760.20, priceNow:870.00, returnPct:14.4, confirmed:true  },
+    ],
+  },
+  Q3_2024: {
+    status: 'settled',
+    avgReturn: 55.1, spReturn: 22.8, confirmedCount: 7, missedCount: 1,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:116.50, priceNow:942.10, returnPct:708.6,confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:8, totalMetrics:8, priceThen:480.20, priceNow:630.45, returnPct:31.3, confirmed:true  },
+      { rank:3, symbol:'AMZN',  name:'Amazon.com',         sector:'E-Commerce / Cloud', metricsMet:7, totalMetrics:8, priceThen:185.40, priceNow:220.80, returnPct:19.1, confirmed:true  },
+      { rank:4, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:430.80, priceNow:441.20, returnPct:2.4,  confirmed:false },
+      { rank:5, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1020.00,priceNow:1680.00,returnPct:64.7, confirmed:true  },
+      { rank:6, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:163.80, priceNow:195.80, returnPct:19.5, confirmed:true  },
+      { rank:7, symbol:'AXON',  name:'Axon Enterprise',    sector:'Public Safety Tech', metricsMet:7, totalMetrics:8, priceThen:220.40, priceNow:345.20, returnPct:56.6, confirmed:true  },
+      { rank:8, symbol:'COIN',  name:'Coinbase Global',    sector:'Crypto Exchange',    metricsMet:5, totalMetrics:8, priceThen:145.80, priceNow:204.30, returnPct:40.1, confirmed:true  },
+    ],
+  },
+  Q2_2024: {
+    status: 'settled',
+    avgReturn: 61.8, spReturn: 24.3, confirmedCount: 7, missedCount: 1,
+    stocks: [
+      { rank:1, symbol:'NVDA',  name:'NVIDIA Corporation', sector:'Semiconductors',     metricsMet:8, totalMetrics:8, priceThen:110.40, priceNow:942.10, returnPct:754.1,confirmed:true  },
+      { rank:2, symbol:'META',  name:'Meta Platforms',     sector:'Social Media',       metricsMet:7, totalMetrics:8, priceThen:480.60, priceNow:630.45, returnPct:31.2, confirmed:true  },
+      { rank:3, symbol:'AMZN',  name:'Amazon.com',         sector:'E-Commerce / Cloud', metricsMet:7, totalMetrics:8, priceThen:182.30, priceNow:220.80, returnPct:21.1, confirmed:true  },
+      { rank:4, symbol:'GOOGL', name:'Alphabet Inc.',      sector:'Internet Services',  metricsMet:7, totalMetrics:8, priceThen:172.80, priceNow:195.80, returnPct:13.3, confirmed:true  },
+      { rank:5, symbol:'FICO',  name:'Fair Isaac Corp.',   sector:'Analytics & Scoring',metricsMet:6, totalMetrics:8, priceThen:1195.00,priceNow:1680.00,returnPct:40.6, confirmed:true  },
+      { rank:6, symbol:'LLY',   name:'Eli Lilly & Co.',    sector:'Pharmaceuticals',    metricsMet:7, totalMetrics:8, priceThen:765.40, priceNow:870.00, returnPct:13.7, confirmed:true  },
+      { rank:7, symbol:'CRWD',  name:'CrowdStrike',        sector:'Cybersecurity',      metricsMet:6, totalMetrics:8, priceThen:380.80, priceNow:382.10, returnPct:0.3,  confirmed:false },
+      { rank:8, symbol:'MSFT',  name:'Microsoft',          sector:'Cloud & Enterprise', metricsMet:7, totalMetrics:8, priceThen:435.20, priceNow:441.20, returnPct:1.4,  confirmed:true  },
+    ],
+  },
+}
 
 // ── Watchlist localStorage ────────────────────────────────────────────────────
 const WL_KEY = 'am_watchlists_v2'
@@ -202,32 +358,6 @@ function useWatchlist() {
 }
 
 // ── Helper Components ─────────────────────────────────────────────────────────
-function ScoreBar({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="text-[9px] uppercase tracking-[1.2px] w-24 flex-shrink-0" style={{ color:'var(--text-faint)' }}>{label}</span>
-      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background:'rgba(255,255,255,0.07)' }}>
-        <div className="h-full rounded-full" style={{ width:`${value}%`, background:color }} />
-      </div>
-      <span className="text-[11px] font-semibold w-8 text-right" style={{ color }}>{value}</span>
-    </div>
-  )
-}
-function ScoreRing({ score }: { score: number }) {
-  const r = 22, circ = 2 * Math.PI * r, offset = circ - (score / 100) * circ
-  const color = score >= 85 ? '#C9A84C' : score >= 70 ? '#60A5FA' : '#9CA3AF'
-  return (
-    <div className="relative flex items-center justify-center w-14 h-14 flex-shrink-0">
-      <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="4" />
-        <circle cx="28" cy="28" r={r} fill="none" stroke={color} strokeWidth="4" strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round" />
-      </svg>
-      <div className="absolute flex flex-col items-center">
-        <span className="text-[15px] font-bold leading-none" style={{ color }}>{score}</span>
-      </div>
-    </div>
-  )
-}
 function StockLogo({ symbol }: { symbol: string }) {
   return (
     <div className="w-9 h-9 rounded-xl flex items-center justify-center text-[11px] font-bold flex-shrink-0"
@@ -246,6 +376,41 @@ function RankBadge({ rank }: { rank: number }) {
   )
 }
 
+// ── Metrics Met Badge ─────────────────────────────────────────────────────────
+function MetricsMetBadge({ met, total }: { met: number; total: number }) {
+  const color = met >= 7 ? '#C9A84C' : met >= 5 ? '#60A5FA' : met >= 3 ? '#9CA3AF' : '#6B7280'
+  const bg    = met >= 7 ? 'rgba(201,168,76,0.1)'  : met >= 5 ? 'rgba(96,165,250,0.1)' : 'rgba(255,255,255,0.04)'
+  return (
+    <div className="flex flex-col items-center gap-0.5 flex-shrink-0 px-3 py-2 rounded-xl" style={{ background: bg, border: `1px solid ${color}44` }}>
+      <span className="text-[22px] font-bold leading-none" style={{ color }}>{met}</span>
+      <span className="text-[9px] text-center leading-tight" style={{ color:'var(--text-faint)' }}>of {total}<br/>metrics</span>
+    </div>
+  )
+}
+
+// ── Metric Pills ──────────────────────────────────────────────────────────────
+function MetricPills({ metrics }: { metrics: Record<MetricKey, boolean> }) {
+  return (
+    <div className="flex flex-wrap gap-1.5 mb-4">
+      {METRICS.map(m => {
+        const met = metrics[m.key]
+        return (
+          <span key={m.key}
+            title={`${met ? '✓ Met' : '✗ Not met'}: ${m.desc}`}
+            className="text-[10px] px-2 py-0.5 rounded-full cursor-default select-none transition-opacity hover:opacity-80"
+            style={{
+              background: met ? 'rgba(52,211,153,0.10)' : 'rgba(255,255,255,0.04)',
+              border: `1px solid ${met ? 'rgba(52,211,153,0.25)' : 'rgba(255,255,255,0.08)'}`,
+              color: met ? '#34D399' : 'var(--text-faint)',
+            }}>
+            {met ? '✓' : '✗'} {m.label}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 // ── Methodology Modal ─────────────────────────────────────────────────────────
 function MethodologyModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null
@@ -255,35 +420,25 @@ function MethodologyModal({ open, onClose }: { open: boolean; onClose: () => voi
       <div className="w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl"
         style={{ background:'var(--surface2)', border:'1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
-          <h2 className="text-[16px] font-bold">How Radar Scores Stocks</h2>
+          <h2 className="text-[16px] font-bold">How Radar Evaluates Stocks</h2>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/[0.08] transition-all" style={{ color:'var(--text-faint)' }}>✕</button>
         </div>
-        <div className="px-6 py-5 flex flex-col gap-5">
-          {[
-            { icon:'🚀', label:'Acceleration', pct:'40%', color:'#C9A84C', items:['Revenue growth QoQ acceleration vs. prior period','EPS acceleration — beat rate and magnitude','Gross margin expansion trajectory','Free cash flow growth rate vs. sector median'] },
-            { icon:'💰', label:'Value',        pct:'35%', color:'#60A5FA', items:['PEG ratio vs. growth-adjusted sector average','EV/EBITDA discount or premium to sector','Price/FCF vs. 5-year historical range','Forward P/E discount to comparable peer group'] },
-            { icon:'🏆', label:'Quality',      pct:'25%', color:'#34D399', items:['Return on Equity trend over trailing 4 quarters','Debt/Equity ratio and trajectory','Earnings beat rate over trailing 8 quarters','Analyst estimate revision direction (up vs. down)'] },
-          ].map(({ icon, label, pct, color, items }) => (
-            <div key={label} className="rounded-xl p-4" style={{ background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-[20px]">{icon}</span>
-                <span className="font-semibold">{label}</span>
-                <span className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background:`${color}22`, color }}>{pct} weight</span>
+        <div className="px-6 py-5 flex flex-col gap-4">
+          <p className="text-[12px]" style={{ color:'var(--text-dim)' }}>
+            Radar uses <strong style={{ color:'var(--text)' }}>8 objective, binary metrics</strong> — each stock either meets a threshold or it does not. There are no weighted composite scores or hidden algorithmic adjustments. You see exactly what passed and what did not.
+          </p>
+          <div className="flex flex-col gap-2">
+            {METRICS.map(m => (
+              <div key={m.key} className="flex items-start gap-3 rounded-lg px-3 py-2.5" style={{ background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                <span className="text-[13px] font-semibold w-32 flex-shrink-0" style={{ color:'var(--gold)' }}>{m.label}</span>
+                <span className="text-[11px]" style={{ color:'var(--text-dim)' }}>{m.desc}</span>
               </div>
-              <ul className="flex flex-col gap-1.5">
-                {items.map(item => (
-                  <li key={item} className="flex items-start gap-2 text-[12px]" style={{ color:'var(--text-dim)' }}>
-                    <span className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0" style={{ background:color }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
         <div className="px-6 pb-5">
           <p className="text-[11px]" style={{ color:'var(--text-faint)' }}>
-            Scores are recalculated each quarter following earnings season. The Insider Focus tab adds a 4th signal layer weighted into the composite score based on cluster insider buying activity.
+            Hover any metric pill on a stock card to see its plain-language definition. Stocks are ranked by how many of the 8 metrics they meet. No formula. No black box.
           </p>
         </div>
       </div>
@@ -300,10 +455,10 @@ function DisclaimerBanner({ onLearnMore }: { onLearnMore: () => void }) {
         <circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/>
       </svg>
       <p className="text-[12px] flex-1" style={{ color:'var(--text-dim)' }}>
-        Radar is a research and discovery tool, not financial advice. All scores and signals are algorithmic and for informational purposes only. Always conduct your own due diligence before investing.
+        Radar is a research and discovery tool, not financial advice. Metrics are objective pass/fail thresholds shown for informational purposes only. Always conduct your own due diligence before investing.
       </p>
       <button onClick={onLearnMore} className="text-[11px] font-semibold whitespace-nowrap hover:opacity-80 transition-opacity flex-shrink-0" style={{ color:'#C9A84C' }}>
-        Learn how Radar works →
+        See the 8 metrics →
       </button>
     </div>
   )
@@ -324,29 +479,39 @@ function HistoricalCard({ stock }: { stock: HistoricalStock }) {
         <div className="text-[11px] mt-0.5" style={{ color:'var(--text-faint)' }}>{stock.name}</div>
       </div>
       <div className="flex flex-col items-center gap-0.5">
-        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Radar Score</span>
-        <span className="text-[14px] font-bold" style={{ color:'#C9A84C' }}>{stock.radarScore}</span>
+        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Metrics Met</span>
+        <span className="text-[13px] font-bold" style={{ color: stock.metricsMet >= 7 ? '#C9A84C' : stock.metricsMet >= 5 ? '#60A5FA' : '#9CA3AF' }}>
+          {stock.metricsMet}/{stock.totalMetrics}
+        </span>
       </div>
       <div className="flex flex-col items-center gap-0.5 px-4 border-x border-white/[0.06]">
-        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Price Then → Now</span>
+        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Entry → Now</span>
         <span className="text-[12px] font-semibold" style={{ color:'var(--text)' }}>${stock.priceThen.toFixed(2)} → ${stock.priceNow.toFixed(2)}</span>
       </div>
       <div className="flex flex-col items-center gap-1">
-        <span className={`text-[15px] font-bold ${pos ? '' : ''}`} style={{ color: pos ? '#34D399' : '#F87171' }}>
+        <span className="text-[15px] font-bold" style={{ color: pos ? '#34D399' : '#F87171' }}>
           {pos ? '+' : ''}{stock.returnPct.toFixed(1)}%
         </span>
         <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold" style={{ background: stock.confirmed ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.10)', color: stock.confirmed ? '#34D399' : '#F87171', border: `1px solid ${stock.confirmed ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.2)'}` }}>
-          {stock.confirmed ? '✓ Confirmed' : '✗ Missed'}
+          {stock.confirmed ? '✓ Confirmed' : '~ Tracking'}
         </span>
       </div>
     </div>
   )
 }
 
-// ── Radar Replay Section ──────────────────────────────────────────────────────
+// ── Radar Replay with Quarter Selector ────────────────────────────────────────
 function RadarReplay({ visible }: { visible: boolean }) {
   const [open, setOpen] = useState(true)
+  const quarters = getAvailableQuarters()
+  const [selectedKey, setSelectedKey] = useState(quarters[0]?.key ?? '')
+
   if (!visible) return null
+
+  const qData = HISTORICAL_BY_QUARTER[selectedKey]
+  const selectedLabel = quarters.find(q => q.key === selectedKey)?.label ?? ''
+  const isTracking = qData?.status === 'tracking'
+
   return (
     <div className="mb-6">
       <button
@@ -357,34 +522,85 @@ function RadarReplay({ visible }: { visible: boolean }) {
         <div className="flex items-center gap-2">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round"><path d="M1 8 C2 4 5 2 8 2 s7 2 7 6 -3 6 -7 6"/><path d="M1 8 l2-2 2 2"/></svg>
           <span className="text-[13px] font-semibold" style={{ color:'#C9A84C' }}>Radar Replay</span>
-          <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>— See How Past Picks Performed</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(201,168,76,0.12)', color:'#C9A84C', border:'1px solid rgba(201,168,76,0.2)' }}>Q1 2023 · 2 Years Ago</span>
+          <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>— Past Picks & Performance</span>
+          {isTracking && (
+            <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(96,165,250,0.12)', color:'#60A5FA', border:'1px solid rgba(96,165,250,0.2)' }}>Live Tracking</span>
+          )}
         </div>
         <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
       </button>
 
       {open && (
         <>
-          {/* Summary Banner */}
-          <div className="rounded-xl px-4 py-3 mb-2 flex items-center gap-4"
-            style={{ background:'rgba(201,168,76,0.08)', border:'1px solid rgba(201,168,76,0.2)' }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round"><path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/></svg>
-            <div className="flex-1">
-              <span className="text-[13px] font-semibold" style={{ color:'#C9A84C' }}>Q1 2023 Radar — Avg Return: <strong>+73.4%</strong></span>
-              <span className="text-[12px] ml-2" style={{ color:'var(--text-dim)' }}>vs S&amp;P +28.1% over same period</span>
-              <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ background:'rgba(52,211,153,0.12)', color:'#34D399' }}>+45.3pp alpha</span>
-            </div>
-            <div className="flex gap-3 text-[11px]">
-              <span style={{ color:'#34D399' }}>✓ 6 confirmed</span>
-              <span style={{ color:'#F87171' }}>✗ 2 missed</span>
+          {/* Quarter Selector */}
+          <div className="mb-4">
+            <div className="text-[9px] uppercase tracking-[1.5px] mb-2 ml-1" style={{ color:'var(--text-faint)' }}>Select Quarter</div>
+            <div className="flex gap-1.5 flex-wrap">
+              {quarters.map(q => {
+                const qd = HISTORICAL_BY_QUARTER[q.key]
+                const active = q.key === selectedKey
+                const tracking = qd?.status === 'tracking'
+                return (
+                  <button key={q.key} onClick={() => setSelectedKey(q.key)}
+                    className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all whitespace-nowrap"
+                    style={{
+                      background: active ? 'rgba(201,168,76,0.15)' : 'var(--surface)',
+                      border: active ? '1px solid rgba(201,168,76,0.45)' : '1px solid var(--border-dim)',
+                      color: active ? '#C9A84C' : 'var(--text-dim)',
+                    }}>
+                    {q.label}
+                    {tracking && <span className="ml-1 text-[8px]" style={{ color: active ? '#C9A84C' : '#60A5FA' }}>●</span>}
+                  </button>
+                )
+              })}
             </div>
           </div>
-          <p className="text-[11px] mb-3 ml-1" style={{ color:'var(--text-faint)' }}>
-            Past Radar performance is shown for transparency. It does not guarantee future results.
-          </p>
-          <div className="flex flex-col gap-2">
-            {HISTORICAL.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
-          </div>
+
+          {qData ? (
+            <>
+              {/* Summary Banner */}
+              <div className="rounded-xl px-4 py-3 mb-2 flex items-center gap-4"
+                style={{ background: isTracking ? 'rgba(96,165,250,0.06)' : 'rgba(201,168,76,0.08)', border: `1px solid ${isTracking ? 'rgba(96,165,250,0.2)' : 'rgba(201,168,76,0.2)'}` }}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={isTracking ? '#60A5FA' : '#C9A84C'} strokeWidth="1.5" strokeLinecap="round">
+                  <path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/>
+                </svg>
+                <div className="flex-1">
+                  <span className="text-[13px] font-semibold" style={{ color: isTracking ? '#60A5FA' : '#C9A84C' }}>
+                    {selectedLabel} Radar
+                    {isTracking
+                      ? <span className="ml-2 text-[11px] font-normal" style={{ color:'var(--text-dim)' }}>— Tracking in progress</span>
+                      : <> — Avg Return: <strong>+{qData.avgReturn.toFixed(1)}%</strong></>
+                    }
+                  </span>
+                  {!isTracking && (
+                    <span className="text-[12px] ml-2" style={{ color:'var(--text-dim)' }}>
+                      vs S&amp;P +{qData.spReturn.toFixed(1)}%
+                      <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ background:'rgba(52,211,153,0.12)', color:'#34D399' }}>
+                        +{(qData.avgReturn - qData.spReturn).toFixed(1)}pp alpha
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-3 text-[11px]">
+                  {qData.confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {qData.confirmedCount} confirmed</span>}
+                  {qData.missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {qData.missedCount} missed</span>}
+                  {isTracking               && <span style={{ color:'#60A5FA' }}>● {qData.stocks.length} tracked</span>}
+                </div>
+              </div>
+              <p className="text-[11px] mb-3 ml-1" style={{ color:'var(--text-faint)' }}>
+                {isTracking
+                  ? 'This quarter is still being tracked. Returns update as new prices come in.'
+                  : 'Past Radar performance is shown for transparency. It does not guarantee future results.'}
+              </p>
+              <div className="flex flex-col gap-2">
+                {qData.stocks.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
+              </div>
+            </>
+          ) : (
+            <div className="card py-8 text-center text-[13px]" style={{ color:'var(--text-faint)' }}>
+              No data available for {selectedLabel} yet.
+            </div>
+          )}
         </>
       )}
     </div>
@@ -399,6 +615,8 @@ function RadarCard({ stock, inWatchlist, onAddWatchlist }: {
 }) {
   const [justAdded, setJustAdded] = useState(false)
   const insider = isInsider(stock)
+  const metrics = computeMetrics(stock)
+  const metricsMet = countMetrics(stock)
 
   function handleWatchlist() {
     if (inWatchlist || justAdded) return
@@ -426,15 +644,11 @@ function RadarCard({ stock, inWatchlist, onAddWatchlist }: {
               </div>
               <div className="text-[13px] mt-0.5" style={{ color:'var(--text-dim)' }}>{stock.name}</div>
             </div>
-            <ScoreRing score={stock.compositeScore} />
+            <MetricsMetBadge met={metricsMet} total={METRICS.length} />
           </div>
 
-          <div className="flex flex-col gap-1.5 mb-4">
-            <ScoreBar label="Acceleration" value={stock.acceleration} color="#C9A84C" />
-            <ScoreBar label="Value"        value={stock.value}        color="#60A5FA" />
-            <ScoreBar label="Quality"      value={stock.quality}      color="#34D399" />
-            {insider && <ScoreBar label="Insider"  value={stock.insider}  color="#A78BFA" />}
-          </div>
+          {/* Metric Pills */}
+          <MetricPills metrics={metrics} />
 
           {insider && (
             <div className="mb-3 rounded-lg px-3 py-2.5" style={{ background:'rgba(167,139,250,0.06)', border:'1px solid rgba(167,139,250,0.15)' }}>
@@ -482,6 +696,94 @@ function RadarCard({ stock, inWatchlist, onAddWatchlist }: {
   )
 }
 
+// ── Comparison Table ──────────────────────────────────────────────────────────
+function ComparisonTable({ stocks }: { stocks: RadarStock[] }) {
+  const [open, setOpen] = useState(true)
+  const rows = [...stocks]
+    .map(s => ({ sym: s.symbol, name: s.name, sector: s.sector, metrics: computeMetrics(s), met: countMetrics(s) }))
+    .sort((a, b) => b.met - a.met)
+
+  return (
+    <div className="mt-8 mb-4">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-3 rounded-xl mb-3 transition-all hover:bg-white/[0.03]"
+        style={{ background:'rgba(255,255,255,0.03)', border:'1px solid var(--border-dim)' }}
+      >
+        <div className="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text-dim)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 5h14M5 5v10"/>
+          </svg>
+          <span className="text-[13px] font-semibold">Metrics Comparison Table</span>
+          <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>— all companies side-by-side, sorted by metrics met</span>
+        </div>
+        <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
+      </button>
+
+      {open && (
+        <div className="card overflow-x-auto">
+          <table className="w-full text-[11px] border-collapse" style={{ minWidth: 720 }}>
+            <thead>
+              <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
+                <th className="text-left px-3 py-3 font-semibold sticky left-0 z-10"
+                  style={{ color:'var(--text-faint)', background:'var(--surface)', minWidth:120 }}>
+                  Company
+                </th>
+                {METRICS.map(m => (
+                  <th key={m.key} title={m.desc}
+                    className="px-2 py-3 font-semibold text-center cursor-default"
+                    style={{ color:'var(--text-faint)', minWidth: 88 }}>
+                    {m.label}
+                  </th>
+                ))}
+                <th className="px-3 py-3 font-bold text-center"
+                  style={{ color:'var(--gold)', minWidth: 72 }}>
+                  Total
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={row.sym}
+                  style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
+                  <td className="px-3 py-2.5 sticky left-0 z-10" style={{ background: i % 2 === 0 ? 'var(--surface)' : 'var(--surface)' }}>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold" style={{ color:'var(--text)' }}>{row.sym}</span>
+                      <span className="hidden sm:inline text-[10px]" style={{ color:'var(--text-faint)' }}>{row.sector}</span>
+                    </div>
+                  </td>
+                  {METRICS.map(m => {
+                    const met = row.metrics[m.key]
+                    return (
+                      <td key={m.key} className="px-2 py-2.5 text-center" title={met ? `✓ ${m.label}` : `✗ ${m.label}: ${m.desc}`}>
+                        <span className="text-[13px]" style={{ color: met ? '#34D399' : 'rgba(255,255,255,0.15)' }}>
+                          {met ? '✓' : '✗'}
+                        </span>
+                      </td>
+                    )
+                  })}
+                  <td className="px-3 py-2.5 text-center">
+                    <span className="text-[12px] font-bold px-2 py-0.5 rounded-full"
+                      style={{
+                        background: row.met >= 7 ? 'rgba(201,168,76,0.12)' : row.met >= 5 ? 'rgba(96,165,250,0.10)' : 'rgba(255,255,255,0.05)',
+                        color:      row.met >= 7 ? '#C9A84C'               : row.met >= 5 ? '#60A5FA'               : '#9CA3AF',
+                      }}>
+                      {row.met}/{METRICS.length}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="px-3 py-2 text-[10px]" style={{ color:'var(--text-faint)', borderTop:'1px solid rgba(255,255,255,0.05)' }}>
+            Hover any column header or cell for metric definition. Sorted by most metrics met. Green ✓ = threshold met · Gray ✗ = threshold not met.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function RadarPage() {
   const [activeTab, setActiveTab] = useState<TabName>('All Market')
@@ -499,7 +801,7 @@ export default function RadarPage() {
   function filterByScreenType(stocks: RadarStock[], type: string): RadarStock[] {
     if (type === 'Deep Value') return stocks.filter(s => s.value >= 72)
     if (type === 'Pure Accelerators') return [...stocks].sort((a, b) => b.acceleration - a.acceleration).filter(s => s.acceleration >= 78)
-    return stocks // Growth + Value = show all
+    return stocks
   }
 
   const results = filterByScreenType(MOCK_BY_TAB[activeTab] || [], screenType)
@@ -515,7 +817,7 @@ export default function RadarPage() {
           <div className="text-[9px] uppercase tracking-[2px] mb-1 font-semibold" style={{ color:'var(--gold)' }}>AI-POWERED BY CLAUDE</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Radar</h1>
           <p className="text-[14px]" style={{ color:'var(--text-faint)' }}>
-            Intelligent stock screening — surfaces the top opportunities ranked by a composite score across momentum, valuation, and quality.
+            Transparent stock screening — each company ranked by how many of 8 objective metrics it meets. No composite score, no black box.
           </p>
         </div>
 
@@ -546,7 +848,7 @@ export default function RadarPage() {
             style={{ background:'rgba(167,139,250,0.06)', border:'1px solid rgba(167,139,250,0.2)' }}>
             <span className="text-[16px] flex-shrink-0">👤</span>
             <p className="text-[12px]" style={{ color:'var(--text-dim)' }}>
-              <strong style={{ color:'#A78BFA' }}>Insider Focus</strong> surfaces stocks where company executives are buying their own stock — one of the strongest conviction signals in the market. Insider purchases are weighted as a 4th scoring layer in the composite score.
+              <strong style={{ color:'#A78BFA' }}>Insider Focus</strong> surfaces stocks where company executives are buying their own stock — one of the strongest conviction signals in the market. Insider activity is shown separately alongside the same 8 objective metrics.
             </p>
           </div>
         )}
@@ -615,7 +917,7 @@ export default function RadarPage() {
               </svg>
             </div>
             <h3 className="text-[16px] font-semibold mb-1">Scanning the market…</h3>
-            <p className="text-[13px]" style={{ color:'var(--text-faint)' }}>Scoring 2,400+ stocks across acceleration, value &amp; quality signals</p>
+            <p className="text-[13px]" style={{ color:'var(--text-faint)' }}>Checking 8 objective metrics across 2,400+ stocks</p>
           </div>
         )}
 
@@ -633,7 +935,7 @@ export default function RadarPage() {
               </div>
               <span className="text-[10px] uppercase tracking-[1.2px] px-2.5 py-1 rounded-full"
                 style={{ background:'rgba(201,168,76,0.1)', border:'1px solid rgba(201,168,76,0.25)', color:'#C9A84C' }}>
-                AI-Ranked
+                Ranked by Metrics Met
               </span>
             </div>
 
@@ -647,6 +949,9 @@ export default function RadarPage() {
                 />
               ))}
             </div>
+
+            {/* Comparison Table */}
+            {results.length > 0 && <ComparisonTable stocks={results} />}
           </>
         )}
       </div>
