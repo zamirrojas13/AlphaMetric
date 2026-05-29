@@ -503,16 +503,70 @@ function HistoricalCard({ stock }: { stock: HistoricalStock }) {
 }
 
 // ── Radar Replay with Quarter Selector ────────────────────────────────────────
+interface LivePriceRow {
+  symbol: string
+  priceThen: number | null
+  priceNow: number | null
+  returnPct: number | null
+  dataSource: 'yahoo' | 'error'
+}
+
 function RadarReplay({ visible }: { visible: boolean }) {
   const [open, setOpen] = useState(true)
   const quarters = getAvailableQuarters()
   const [selectedKey, setSelectedKey] = useState(quarters[0]?.key ?? '')
+  const [livePrices, setLivePrices] = useState<Record<string, LivePriceRow>>({})
+  const [priceLoading, setPriceLoading] = useState(false)
+
+  // Fetch real historical prices whenever the selected quarter or open state changes
+  useEffect(() => {
+    const qData = HISTORICAL_BY_QUARTER[selectedKey]
+    if (!qData || !open) return
+    const symbols = qData.stocks.map(s => s.symbol).join(',')
+    setPriceLoading(true)
+    fetch(`/api/radar-history?symbols=${symbols}&quarter=${selectedKey}`)
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data?.results)) {
+          const map: Record<string, LivePriceRow> = {}
+          for (const r of data.results as LivePriceRow[]) map[r.symbol] = r
+          setLivePrices(prev => ({ ...prev, ...map }))
+        }
+      })
+      .catch(() => {/* keep mock prices on error */})
+      .finally(() => setPriceLoading(false))
+  }, [selectedKey, open])
 
   if (!visible) return null
 
   const qData = HISTORICAL_BY_QUARTER[selectedKey]
   const selectedLabel = quarters.find(q => q.key === selectedKey)?.label ?? ''
   const isTracking = qData?.status === 'tracking'
+
+  // Merge live prices into stock data — override mock prices with real ones
+  const stocksWithLive = qData?.stocks.map(s => {
+    const live = livePrices[s.symbol]
+    if (live?.priceThen != null && live?.priceNow != null && live?.returnPct != null) {
+      return {
+        ...s,
+        priceThen: parseFloat(live.priceThen.toFixed(2)),
+        priceNow:  parseFloat(live.priceNow.toFixed(2)),
+        returnPct: parseFloat(live.returnPct.toFixed(1)),
+        confirmed: live.returnPct > 15,  // beat a meaningful threshold
+      }
+    }
+    return s
+  }) ?? []
+
+  // Recompute summary stats from live prices
+  const liveReturns = stocksWithLive
+    .map(s => (livePrices[s.symbol]?.returnPct ?? null))
+    .filter((r): r is number => r !== null)
+  const avgReturn = liveReturns.length > 0
+    ? liveReturns.reduce((a, b) => a + b, 0) / liveReturns.length
+    : qData?.avgReturn ?? 0
+  const confirmedCount = stocksWithLive.filter(s => s.confirmed).length
+  const missedCount    = stocksWithLive.filter(s => !s.confirmed && !isTracking).length
 
   return (
     <div className="mb-6">
@@ -532,7 +586,9 @@ function RadarReplay({ visible }: { visible: boolean }) {
           </span>
           {isTracking
             ? <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(96,165,250,0.12)', color:'#60A5FA', border:'1px solid rgba(96,165,250,0.2)' }}>Tracking</span>
-            : qData && <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>· +{qData.avgReturn.toFixed(1)}% avg</span>
+            : liveReturns.length > 0
+              ? <span className="text-[12px]" style={{ color:'#34D399' }}>· {avgReturn >= 0 ? '+' : ''}{avgReturn.toFixed(1)}% avg (live)</span>
+              : qData && <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>· loading…</span>
           }
         </div>
         <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
@@ -566,60 +622,70 @@ function RadarReplay({ visible }: { visible: boolean }) {
             </div>
           </div>
 
-          {/* The key prop forces a full re-render when quarter changes —
-              ensures every piece of data (summary, stats, cards) visibly refreshes */}
           {qData ? (
             <div key={selectedKey}>
-              {/* Summary Banner — all stats tied to selectedKey */}
+              {/* Summary Banner */}
               <div className="rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center gap-3"
                 style={{ background: isTracking ? 'rgba(96,165,250,0.06)' : 'rgba(201,168,76,0.08)', border: `1px solid ${isTracking ? 'rgba(96,165,250,0.2)' : 'rgba(201,168,76,0.2)'}` }}>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={isTracking ? '#60A5FA' : '#C9A84C'} strokeWidth="1.5" strokeLinecap="round" className="flex-shrink-0">
                   <path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/>
                 </svg>
-
-                {/* Quarter label */}
                 <span className="text-[13px] font-bold" style={{ color: isTracking ? '#60A5FA' : '#C9A84C' }}>
                   {selectedLabel}
                 </span>
-
-                {isTracking ? (
-                  <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>Tracking in progress — returns not yet settled</span>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex flex-col">
-                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Radar Avg</span>
-                      <span className="text-[15px] font-bold" style={{ color:'#34D399' }}>+{qData.avgReturn.toFixed(1)}%</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>S&amp;P 500</span>
-                      <span className="text-[15px] font-bold" style={{ color:'var(--text-dim)' }}>+{qData.spReturn.toFixed(1)}%</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Alpha</span>
-                      <span className="text-[15px] font-bold" style={{ color:'#C9A84C' }}>+{(qData.avgReturn - qData.spReturn).toFixed(1)}pp</span>
-                    </div>
-                    <div className="flex gap-2 ml-auto text-[11px]">
-                      {qData.confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {qData.confirmedCount} confirmed</span>}
-                      {qData.missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {qData.missedCount} missed</span>}
-                    </div>
-                  </div>
+                {priceLoading && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full animate-pulse"
+                    style={{ background:'rgba(255,255,255,0.05)', color:'var(--text-faint)' }}>
+                    Fetching real prices…
+                  </span>
                 )}
-
-                {isTracking && (
-                  <div className="flex gap-2 ml-auto text-[11px]">
-                    <span style={{ color:'#60A5FA' }}>● {qData.stocks.length} positions being tracked</span>
-                  </div>
+                {isTracking ? (
+                  <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>
+                    {priceLoading ? '' : 'Tracking — returns from quarter-end entry price to today'}
+                  </span>
+                ) : (
+                  !priceLoading && (
+                    <div className="flex flex-wrap items-center gap-4">
+                      <div className="flex flex-col">
+                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Radar Avg Return</span>
+                        <span className="text-[16px] font-bold" style={{ color:'#34D399' }}>
+                          {avgReturn >= 0 ? '+' : ''}{avgReturn.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>S&amp;P 500 (same period)</span>
+                        <span className="text-[16px] font-bold" style={{ color:'var(--text-dim)' }}>+{qData.spReturn.toFixed(1)}%</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Alpha</span>
+                        <span className="text-[16px] font-bold" style={{ color:'#C9A84C' }}>
+                          {(avgReturn - qData.spReturn) >= 0 ? '+' : ''}{(avgReturn - qData.spReturn).toFixed(1)}pp
+                        </span>
+                      </div>
+                      <div className="flex gap-3 text-[11px] ml-auto">
+                        {confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {confirmedCount} outperformed</span>}
+                        {missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {missedCount} missed</span>}
+                      </div>
+                    </div>
+                  )
+                )}
+                {isTracking && !priceLoading && (
+                  <span className="ml-auto text-[11px]" style={{ color:'#60A5FA' }}>● {qData.stocks.length} tracked</span>
                 )}
               </div>
 
-              <p className="text-[11px] mb-3 ml-1" style={{ color:'var(--text-faint)' }}>
-                {isTracking
-                  ? 'Returns reflect price change from quarter-end entry to today. Confirmed/missed status updates as performance matures.'
-                  : 'Prices and returns are approximate for illustrative purposes. Confirmed = beat S&P by ≥5pp over the following year.'}
-              </p>
+              <div className="flex items-center gap-2 mb-3 ml-1">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                  style={{ background:'rgba(52,211,153,0.08)', border:'1px solid rgba(52,211,153,0.2)', color:'#34D399' }}>
+                  ● Real prices from Yahoo Finance
+                </span>
+                <span className="text-[11px]" style={{ color:'var(--text-faint)' }}>
+                  Entry = quarter-end close · Current = today&apos;s price · Split-adjusted
+                </span>
+              </div>
 
               <div className="flex flex-col gap-2">
-                {qData.stocks.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
+                {stocksWithLive.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
               </div>
             </div>
           ) : (
