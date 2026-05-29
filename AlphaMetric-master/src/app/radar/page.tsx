@@ -516,18 +516,24 @@ function RadarReplay({ visible }: { visible: boolean }) {
 
   return (
     <div className="mb-6">
+      {/* Toggle header — always shows which quarter is selected */}
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 rounded-xl mb-3 transition-all hover:bg-white/[0.03]"
         style={{ background:'rgba(201,168,76,0.06)', border:'1px solid rgba(201,168,76,0.15)' }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#C9A84C" strokeWidth="1.5" strokeLinecap="round"><path d="M1 8 C2 4 5 2 8 2 s7 2 7 6 -3 6 -7 6"/><path d="M1 8 l2-2 2 2"/></svg>
           <span className="text-[13px] font-semibold" style={{ color:'#C9A84C' }}>Radar Replay</span>
-          <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>— Past Picks & Performance</span>
-          {isTracking && (
-            <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(96,165,250,0.12)', color:'#60A5FA', border:'1px solid rgba(96,165,250,0.2)' }}>Live Tracking</span>
-          )}
+          {/* Always show the active quarter in the header */}
+          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold"
+            style={{ background:'rgba(201,168,76,0.12)', color:'#C9A84C', border:'1px solid rgba(201,168,76,0.25)' }}>
+            {selectedLabel}
+          </span>
+          {isTracking
+            ? <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background:'rgba(96,165,250,0.12)', color:'#60A5FA', border:'1px solid rgba(96,165,250,0.2)' }}>Tracking</span>
+            : qData && <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>· +{qData.avgReturn.toFixed(1)}% avg</span>
+          }
         </div>
         <span className="text-[11px]" style={{ color:'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none', display:'inline-block', transition:'transform 0.2s' }}>▼</span>
       </button>
@@ -536,7 +542,9 @@ function RadarReplay({ visible }: { visible: boolean }) {
         <>
           {/* Quarter Selector */}
           <div className="mb-4">
-            <div className="text-[9px] uppercase tracking-[1.5px] mb-2 ml-1" style={{ color:'var(--text-faint)' }}>Select Quarter</div>
+            <div className="text-[9px] uppercase tracking-[1.5px] mb-2 ml-1" style={{ color:'var(--text-faint)' }}>
+              Select Quarter — each quarter shows the stocks Radar flagged during that earnings season
+            </div>
             <div className="flex gap-1.5 flex-wrap">
               {quarters.map(q => {
                 const qd = HISTORICAL_BY_QUARTER[q.key]
@@ -558,46 +566,62 @@ function RadarReplay({ visible }: { visible: boolean }) {
             </div>
           </div>
 
+          {/* The key prop forces a full re-render when quarter changes —
+              ensures every piece of data (summary, stats, cards) visibly refreshes */}
           {qData ? (
-            <>
-              {/* Summary Banner */}
-              <div className="rounded-xl px-4 py-3 mb-2 flex items-center gap-4"
+            <div key={selectedKey}>
+              {/* Summary Banner — all stats tied to selectedKey */}
+              <div className="rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center gap-3"
                 style={{ background: isTracking ? 'rgba(96,165,250,0.06)' : 'rgba(201,168,76,0.08)', border: `1px solid ${isTracking ? 'rgba(96,165,250,0.2)' : 'rgba(201,168,76,0.2)'}` }}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={isTracking ? '#60A5FA' : '#C9A84C'} strokeWidth="1.5" strokeLinecap="round">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={isTracking ? '#60A5FA' : '#C9A84C'} strokeWidth="1.5" strokeLinecap="round" className="flex-shrink-0">
                   <path d="M2 12 L5 8 L8 10 L11 5 L14 2"/><path d="M14 2 h-3 v3"/>
                 </svg>
-                <div className="flex-1">
-                  <span className="text-[13px] font-semibold" style={{ color: isTracking ? '#60A5FA' : '#C9A84C' }}>
-                    {selectedLabel} Radar
-                    {isTracking
-                      ? <span className="ml-2 text-[11px] font-normal" style={{ color:'var(--text-dim)' }}>— Tracking in progress</span>
-                      : <> — Avg Return: <strong>+{qData.avgReturn.toFixed(1)}%</strong></>
-                    }
-                  </span>
-                  {!isTracking && (
-                    <span className="text-[12px] ml-2" style={{ color:'var(--text-dim)' }}>
-                      vs S&amp;P +{qData.spReturn.toFixed(1)}%
-                      <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ background:'rgba(52,211,153,0.12)', color:'#34D399' }}>
-                        +{(qData.avgReturn - qData.spReturn).toFixed(1)}pp alpha
-                      </span>
-                    </span>
-                  )}
-                </div>
-                <div className="flex gap-3 text-[11px]">
-                  {qData.confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {qData.confirmedCount} confirmed</span>}
-                  {qData.missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {qData.missedCount} missed</span>}
-                  {isTracking               && <span style={{ color:'#60A5FA' }}>● {qData.stocks.length} tracked</span>}
-                </div>
+
+                {/* Quarter label */}
+                <span className="text-[13px] font-bold" style={{ color: isTracking ? '#60A5FA' : '#C9A84C' }}>
+                  {selectedLabel}
+                </span>
+
+                {isTracking ? (
+                  <span className="text-[12px]" style={{ color:'var(--text-dim)' }}>Tracking in progress — returns not yet settled</span>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-col">
+                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Radar Avg</span>
+                      <span className="text-[15px] font-bold" style={{ color:'#34D399' }}>+{qData.avgReturn.toFixed(1)}%</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>S&amp;P 500</span>
+                      <span className="text-[15px] font-bold" style={{ color:'var(--text-dim)' }}>+{qData.spReturn.toFixed(1)}%</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[9px] uppercase tracking-[1px]" style={{ color:'var(--text-faint)' }}>Alpha</span>
+                      <span className="text-[15px] font-bold" style={{ color:'#C9A84C' }}>+{(qData.avgReturn - qData.spReturn).toFixed(1)}pp</span>
+                    </div>
+                    <div className="flex gap-2 ml-auto text-[11px]">
+                      {qData.confirmedCount > 0 && <span style={{ color:'#34D399' }}>✓ {qData.confirmedCount} confirmed</span>}
+                      {qData.missedCount > 0    && <span style={{ color:'#F87171' }}>✗ {qData.missedCount} missed</span>}
+                    </div>
+                  </div>
+                )}
+
+                {isTracking && (
+                  <div className="flex gap-2 ml-auto text-[11px]">
+                    <span style={{ color:'#60A5FA' }}>● {qData.stocks.length} positions being tracked</span>
+                  </div>
+                )}
               </div>
+
               <p className="text-[11px] mb-3 ml-1" style={{ color:'var(--text-faint)' }}>
                 {isTracking
-                  ? 'This quarter is still being tracked. Returns update as new prices come in.'
-                  : 'Past Radar performance is shown for transparency. It does not guarantee future results.'}
+                  ? 'Returns reflect price change from quarter-end entry to today. Confirmed/missed status updates as performance matures.'
+                  : 'Prices and returns are approximate for illustrative purposes. Confirmed = beat S&P by ≥5pp over the following year.'}
               </p>
+
               <div className="flex flex-col gap-2">
                 {qData.stocks.map(s => <HistoricalCard key={s.symbol} stock={s} />)}
               </div>
-            </>
+            </div>
           ) : (
             <div className="card py-8 text-center text-[13px]" style={{ color:'var(--text-faint)' }}>
               No data available for {selectedLabel} yet.

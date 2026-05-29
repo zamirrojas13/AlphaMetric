@@ -87,35 +87,35 @@ async function computeViaYahoo(sym: string): Promise<MetricsResult> {
     const i0 = iqRows[0], i1 = iqRows[1], i4 = iqRows[4] ?? null, i5 = iqRows[5] ?? null
 
     // 5. Revenue Acceleration — current qtr YoY growth vs prior qtr YoY growth
+    // Yahoo Finance quarterly rows: each field is { raw: number, fmt: string }
+    // yfn() handles these objects directly — no manual unwrapping needed
     let revAccel = false
     if (i0 && i1 && i4 && i5) {
-      const r0 = yfn((i0.totalRevenue as Record<string, unknown>)?.raw !== undefined ? i0.totalRevenue : { raw: yfn(i0.totalRevenue) })
-                 ?? yfn(i0.totalRevenue)
+      const r0 = yfn(i0.totalRevenue)
       const r1 = yfn(i1.totalRevenue)
       const r4 = yfn(i4.totalRevenue)
       const r5 = yfn(i5.totalRevenue)
       if (r0 && r1 && r4 && r5 && r4 > 0 && r5 > 0) {
-        const g0 = (r0 - r4) / r4
-        const g1 = (r1 - r5) / r5
+        const g0 = (r0 - r4) / r4   // most recent qtr YoY growth
+        const g1 = (r1 - r5) / r5   // prior qtr YoY growth
         revAccel = g0 > g1
       }
     }
 
     // 6. Operating Margin Expansion YoY
+    // Compare operating margin of most recent quarter vs same quarter one year ago
     let opExpansion = false
     if (i0 && i4) {
       const op0 = yfn(i0.operatingIncome); const rev0 = yfn(i0.totalRevenue)
       const op4 = yfn(i4.operatingIncome); const rev4 = yfn(i4.totalRevenue)
-      if (op0 != null && rev0 && op4 != null && rev4) {
-        const m0 = op0 / rev0, m4 = op4 / rev4
-        opExpansion = m0 > m4
+      if (op0 != null && rev0 && rev0 > 0 && op4 != null && rev4 && rev4 > 0) {
+        opExpansion = (op0 / rev0) > (op4 / rev4)
       }
     }
-    // Fallback: use financialData.operatingMargins vs a prior snapshot isn't possible
-    // so we use the snapshot value — positive operating margin expansion if margin > 10%
+    // Fallback when only 4 quarters available: positive operating margin counts
     if (!opExpansion && !i4) {
       const opMgn = yfn(fd.operatingMargins)
-      opExpansion = opMgn !== null && opMgn > 0.10
+      opExpansion = opMgn !== null && opMgn > 0.12
     }
 
     // ── EPS Beat ─────────────────────────────────────────────────────────────
