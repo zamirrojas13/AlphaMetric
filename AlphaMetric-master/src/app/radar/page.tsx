@@ -799,7 +799,7 @@ export default function RadarPage() {
   const [modalOpen, setModalOpen] = useState(false)
   // Live metrics from FMP: symbol → metrics record
   const [liveMetricsMap, setLiveMetricsMap] = useState<Record<string, Record<MetricKey, boolean>>>({})
-  const [dataSource, setDataSource] = useState<'live' | 'mock' | 'no_key'>('mock')
+  const [dataSource, setDataSource] = useState<'live' | 'live_yahoo' | 'mock' | 'no_key'>('mock')
   const [liveError, setLiveError] = useState<string | null>(null)
   const { wl, add } = useWatchlist()
 
@@ -831,20 +831,23 @@ export default function RadarPage() {
       new Promise(res => setTimeout(res, 1400)),
     ])
 
-    if (data?.source === 'live' && Array.isArray(data.results)) {
+    if (Array.isArray(data?.results) && data.results.length > 0) {
       const map: Record<string, Record<MetricKey, boolean>> = {}
       for (const r of data.results as MetricsResult[]) {
-        if (r.source === 'live' && r.metrics) {
+        if ((r.source === 'live_fmp' || r.source === 'live_yahoo') && r.metrics) {
           map[r.symbol] = r.metrics as Record<MetricKey, boolean>
         }
       }
       setLiveMetricsMap(prev => ({ ...prev, ...map }))
       const liveCount = Object.keys(map).length
-      setDataSource(liveCount > 0 ? 'live' : 'mock')
-    } else if (data?.source === 'no_key') {
-      setDataSource('no_key')
+      if (liveCount > 0) {
+        setDataSource(data.source === 'live_fmp' ? 'live' : 'live_yahoo')
+      } else {
+        setLiveError('Live fetch returned no usable data — showing derived metrics.')
+        setDataSource('mock')
+      }
     } else {
-      setLiveError('Could not fetch live data — showing derived metrics.')
+      setLiveError('Could not reach live data — showing derived metrics.')
       setDataSource('mock')
     }
 
@@ -979,17 +982,10 @@ export default function RadarPage() {
                 <span className="text-[12px] ml-2" style={{ color:'var(--text-faint)' }}>· {activeTab} · {screenType}</span>
               </div>
               <div className="flex items-center gap-2">
-                {dataSource === 'live' && (
+                {(dataSource === 'live' || dataSource === 'live_yahoo') && (
                   <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
                     style={{ background:'rgba(52,211,153,0.1)', border:'1px solid rgba(52,211,153,0.25)', color:'#34D399' }}>
-                    ● Live FMP Data
-                  </span>
-                )}
-                {dataSource === 'no_key' && (
-                  <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
-                    style={{ background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-faint)' }}
-                    title="Add FMP_API_KEY to .env.local to enable live metrics">
-                    ○ Mock Data · Add FMP key for live
+                    ● Live Data
                   </span>
                 )}
                 {dataSource === 'mock' && (
